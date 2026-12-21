@@ -73,20 +73,20 @@ export function PilotForm({
 
   if (status === "success") {
     return (
-      <div className="flex h-full flex-col items-start justify-center border border-white/14 bg-[#0f0f0f]/85 p-6 backdrop-blur-md">
-        <div className="flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">
-          <Check className="size-5" aria-hidden="true" />
+      <div className="flex min-h-[340px] flex-col items-start justify-center border border-white/[0.12] bg-[#0f0f0f]/80 p-8">
+        <div className="flex size-9 items-center justify-center rounded-full border border-white/20 text-white">
+          <Check className="size-4" aria-hidden="true" />
         </div>
-        <h3 className="font-display mt-4 text-[1.25rem] font-normal tracking-[-0.02em] text-white">
+        <h2 className="font-display mt-5 text-[1.35rem] font-normal tracking-[-0.02em] text-white">
           {copy.successTitle}
-        </h3>
-        <p className="mt-1.5 text-[0.875rem] leading-[1.5] text-[#9a9a9a]">
+        </h2>
+        <p className="mt-2 max-w-[36ch] text-[0.9375rem] leading-[1.5] text-[#858585]">
           {copy.successBody}
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-5 rounded-full border border-white/16 bg-white/[0.04] px-4 py-2 text-[0.8125rem] font-medium text-white transition hover:border-white/30 hover:bg-white/10"
+          className="mt-6 rounded-full border border-white/16 px-4 py-2 text-[0.8125rem] font-medium text-white transition hover:border-white/35"
         >
           {copy.resetButton}
         </button>
@@ -94,14 +94,14 @@ export function PilotForm({
     );
   }
 
-  const fieldClasses =
-    "w-full rounded-lg border border-white/14 bg-[#121212]/90 px-3 py-2 text-[0.875rem] text-white placeholder:text-[#666666] transition focus:border-white/40 focus:outline-none";
+  const inputClass =
+    "w-full border-b border-white/[0.14] bg-transparent px-0 py-2.5 text-[0.9375rem] text-white placeholder:text-[#525252] transition-colors focus:border-white focus:outline-none";
 
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex h-full flex-col justify-between gap-3 border border-white/[0.12] bg-[#0f0f0f]/82 p-5 backdrop-blur-md"
+      className="flex flex-col gap-5 border border-white/[0.11] bg-[#0e0f10]/85 p-7 sm:p-8"
     >
       {/* Hidden honeypot field */}
       <input
@@ -115,9 +115,9 @@ export function PilotForm({
         className="pointer-events-none absolute -left-[9999px] size-px opacity-0"
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <span className="text-[0.75rem] font-medium text-[#b5b5b5]">{copy.nameLabel}</span>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <label className="flex flex-col">
+          <span className="text-[0.75rem] text-[#858585]">{copy.nameLabel}</span>
           <input
             type="text"
             required
@@ -125,11 +125,11 @@ export function PilotForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={copy.namePlaceholder}
-            className={fieldClasses}
+            className={inputClass}
           />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[0.75rem] font-medium text-[#b5b5b5]">{copy.companyLabel}</span>
+        <label className="flex flex-col">
+          <span className="text-[0.75rem] text-[#858585]">{copy.companyLabel}</span>
           <input
             type="text"
             required
@@ -137,14 +137,14 @@ export function PilotForm({
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder={copy.companyPlaceholder}
-            className={fieldClasses}
+            className={inputClass}
           />
         </label>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <span className="text-[0.75rem] font-medium text-[#b5b5b5]">{copy.emailLabel}</span>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <label className="flex flex-col">
+          <span className="text-[0.75rem] text-[#858585]">{copy.emailLabel}</span>
           <input
             type="email"
             required
@@ -152,30 +152,30 @@ export function PilotForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={copy.emailPlaceholder}
-            className={fieldClasses}
+            className={inputClass}
           />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[0.75rem] font-medium text-[#b5b5b5]">{copy.softwareLabel}</span>
+        <label className="flex flex-col">
+          <span className="text-[0.75rem] text-[#858585]">{copy.softwareLabel}</span>
           <input
             type="text"
             value={software}
             onChange={(e) => setSoftware(e.target.value)}
             placeholder={copy.softwarePlaceholder}
-            className={fieldClasses}
+            className={inputClass}
           />
         </label>
       </div>
 
-      <label className="flex flex-col gap-1">
-        <span className="text-[0.75rem] font-medium text-[#b5b5b5]">{copy.messageLabel}</span>
+      <label className="flex flex-col">
+        <span className="text-[0.75rem] text-[#858585]">{copy.messageLabel}</span>
         <textarea
           required
-          rows={3}
+          rows={2}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={copy.messagePlaceholder}
-          className={`${fieldClasses} resize-none`}
+          className={`${inputClass} resize-none`}
         />
       </label>
 
@@ -185,11 +185,11 @@ export function PilotForm({
         </p>
       ) : null}
 
-      <div className="mt-1 flex items-center justify-end">
+      <div className="pt-2">
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-full bg-[#ededed] px-5 py-2 text-[0.875rem] font-medium text-[#0a0a0a] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-full bg-[#ededed] px-5 py-2 text-[0.875rem] font-medium text-[#0a0a0a] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === "submitting" ? (
             <>

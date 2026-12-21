@@ -37,11 +37,11 @@ export function buildPageMetadata(locale: Locale, page: PageId): Metadata {
 
   const descriptions: Record<PageId, string> = {
     home: copy.meta.description,
-    mission: copy.mission.quote,
-    workflow: copy.workflow.guardrailBody,
-    engine: copy.engine.coreSub,
-    security: copy.security.testDataNote,
-    pilot: `${copy.pilot.titleLead} ${copy.pilot.titleMuted}`,
+    mission: copy.mission.body,
+    workflow: copy.workflow.cases[0].statement,
+    engine: copy.engine.steps[0].description,
+    security: `${copy.security.titleLead} ${copy.security.titleMuted}`,
+    pilot: copy.pilot.intro,
     imprint: copy.legal.imprint.intro,
     privacy: copy.legal.privacy.intro,
   };
