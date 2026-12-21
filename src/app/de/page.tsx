@@ -3,7 +3,7 @@ import { SomicusStage } from "@/components/somicus-stage";
 import { COPY } from "@/content/copy";
 
 export const metadata: Metadata = {
-  title: COPY.de.meta.title,
+  title: { absolute: COPY.de.meta.title },
   description: COPY.de.meta.description,
   alternates: {
     canonical: "/de",
