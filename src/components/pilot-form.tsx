@@ -73,7 +73,7 @@ export function PilotForm({
 
   if (status === "success") {
     return (
-      <div className="flex h-full flex-col items-start justify-center rounded-xl border border-white/14 bg-[#0f0f0f]/85 p-6">
+      <div className="flex h-full flex-col items-start justify-center border border-white/14 bg-[#0f0f0f]/85 p-6 backdrop-blur-md">
         <div className="flex size-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white">
           <Check className="size-5" aria-hidden="true" />
         </div>
@@ -101,7 +101,7 @@ export function PilotForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex h-full flex-col justify-between gap-3 rounded-xl border border-white/12 bg-[#0f0f0f]/80 p-5"
+      className="flex h-full flex-col justify-between gap-3 border border-white/[0.12] bg-[#0f0f0f]/82 p-5 backdrop-blur-md"
     >
       {/* Hidden honeypot field */}
       <input

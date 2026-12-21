@@ -1,24 +1,8 @@
-import type { Metadata } from "next";
-import { SomicusStage } from "@/components/somicus-stage";
-import { COPY } from "@/content/copy";
+import { HomePageView } from "@/components/pages/views";
+import { buildPageMetadata } from "@/lib/routes";
 
-export const metadata: Metadata = {
-  title: { absolute: COPY.de.meta.title },
-  description: COPY.de.meta.description,
-  alternates: {
-    canonical: "/de",
-    languages: {
-      en: "/",
-      de: "/de",
-    },
-  },
-  openGraph: {
-    title: COPY.de.meta.title,
-    description: COPY.de.meta.description,
-    locale: "de_AT",
-  },
-};
+export const metadata = buildPageMetadata("de", "home");
 
 export default function GermanHomePage() {
-  return <SomicusStage initialLocale="de" />;
+  return <HomePageView locale="de" />;
 }

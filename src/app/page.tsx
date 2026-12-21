@@ -1,5 +1,8 @@
-import { SomicusStage } from "@/components/somicus-stage";
+import { HomePageView } from "@/components/pages/views";
+import { buildPageMetadata } from "@/lib/routes";
+
+export const metadata = buildPageMetadata("en", "home");
 
 export default function HomePage() {
-  return <SomicusStage initialLocale="en" />;
+  return <HomePageView locale="en" />;
 }
