@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-host-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --canvas: #0a0a0a;
+  --surface: #0f0f0f;
+  --surface-elevated: #121212;
+  --ink: #ffffff;
+  --ink-nav: #dedede;
+  --ink-muted: #858585;
+  --hairline: rgba(255, 255, 255, 0.14);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --amethyst: #a78bfa;
+}
+
+html,
+body {
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tactile analog film grain overlay matching reference aesthetic */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  opacity: 0.14;
+}
+
+/* Subtle bottom dissolve into obsidian canvas */
+.hero-vignette {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(10, 12, 13, 0.34) 0%,
+      rgba(10, 12, 13, 0.08) 26%,
+      rgba(10, 10, 10, 0.04) 52%,
+      rgba(10, 10, 10, 0.62) 84%,
+      rgba(10, 10, 10, 0.96) 100%
+    ),
+    radial-gradient(
+      70% 50% at 50% 24%,
+      rgba(10, 13, 14, 0.22) 0%,
+      rgba(10, 10, 10, 0) 100%
+    );
+}
+
+/* Smooth glassmorphic stage panel entrance */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-panel-in {
+  animation: panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-in {
+    animation-duration: 80ms;
+    animation-name: panel-fade;
+  }
+}
+
+@keyframes panel-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Native top-layer <dialog> animations & scroll containment (Modern Web Guidance) */
+dialog.somicus-dialog {
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  max-width: min(92dvw, 42rem);
+  max-height: 82dvh;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.somicus-dialog {
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+dialog.somicus-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.somicus-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 240ms;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.somicus-dialog[open]:not([data-closing]) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.96) translateY(6px);
+    }
+  }
+}
+
+dialog.somicus-dialog[open]:not([data-closing])::backdrop {
+  background-color: rgba(6, 7, 8, 0.72);
+  backdrop-filter: blur(8px);
+
+  @starting-style {
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.somicus-dialog,
+  dialog.somicus-dialog::backdrop {
+    transition-duration: 80ms;
+  }
+}
+
+/* Subtle custom dark scrollbar only inside cards/dialogs when viewport is tiny */
+.subtle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
