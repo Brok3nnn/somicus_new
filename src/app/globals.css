@@ -6,16 +6,16 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0a1012;
-  --bg-elevated: #10191c;
-  --bg-subtle: #152126;
-  --border: #223238;
-  --border-strong: #354c54;
-  --text-primary: #f1f5f6;
-  --text-body: #c7d3d6;
-  --text-muted: #93a7ad;
+  --bg: #080c0e;
+  --bg-elevated: #0d1316;
+  --bg-subtle: #121a1e;
+  --border: rgba(216, 232, 238, 0.09);
+  --border-strong: rgba(216, 232, 238, 0.18);
+  --text-primary: #f3f6f7;
+  --text-body: #c4d0d4;
+  --text-muted: #8f9fa5;
   --accent: #9b72f6;
-  --accent-soft: #b698fa;
+  --accent-soft: #bfa5fb;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -38,13 +38,13 @@ body {
   background-color: var(--bg);
   color: var(--text-body);
   font-size: 1.0625rem; /* 17px minimum body size */
-  line-height: 1.6;
+  line-height: 1.62;
   overflow-x: clip;
 }
 
 /* Section anchor spacing so fixed header never clips headings */
 .section-anchor {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 6rem;
 }
 
 /* Safe German word wrapping on narrow mobile viewports (360px) */
@@ -59,7 +59,7 @@ body {
   }
 }
 
-/* Workflow bracket reveal animation (only active when JS attaches data-anim-state) */
+/* Workflow bracket reveal animation (full HTML visible by default without JS) */
 .wf-bracket-left,
 .wf-bracket-right {
   transition:
@@ -95,5 +95,14 @@ body {
     transition: none;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* Forced Colors Mode fallback so structure and focus remain clear */
+@media (forced-colors: active) {
+  :root {
+    --border: CanvasText;
+    --border-strong: CanvasText;
+    --accent: Highlight;
   }
 }

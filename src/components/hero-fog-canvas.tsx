@@ -80,7 +80,6 @@ void main() {
   vec2 aspectUv = vec2(imgUv.x * (u_imgSize.x / u_imgSize.y), imgUv.y);
   float t = u_time;
 
-  // Slow organic domain warp so mist continuously changes shape
   vec2 warpA = vec2(
     fbm2(aspectUv * 1.3 + vec2(t * 0.020, -t * 0.007)),
     fbm2(aspectUv * 1.3 + vec2(-t * 0.013, t * 0.011) + vec2(5.2, 1.3))
@@ -98,7 +97,7 @@ void main() {
 
   // Keep left text zone calm and clear; fade out cleanly near bottom edge
   float textCalm = mix(0.55, 1.0, smoothstep(0.10, 0.55, topUv.x));
-  float bottomFade = 1.0 - smoothstep(0.78, 0.94, topUv.y);
+  float bottomFade = 1.0 - smoothstep(0.76, 0.94, topUv.y);
   density *= textCalm * bottomFade;
 
   // Cool blue-teal mist tones sampled from hero-bg.jpg (never pure white)
@@ -107,7 +106,6 @@ void main() {
   vec3 color = mix(deepMist, lightMist, clamp(fog2 * 0.85, 0.0, 1.0));
 
   float alpha = clamp(density * 0.28, 0.0, 0.28);
-  // Premultiplied alpha output for artifact-free compositing across Safari, Chrome, and Firefox
   gl_FragColor = vec4(color * alpha, alpha);
 }
 `;
@@ -124,22 +122,9 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
   return shader;
 }
 
-export function HeroFogCanvas({
-  imageLoaded,
-  paused,
-  onAvailabilityChange,
-}: {
-  imageLoaded: boolean;
-  paused: boolean;
-  onAvailabilityChange?: (available: boolean) => void;
-}) {
+export function HeroFogCanvas({ imageLoaded }: { imageLoaded: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const pausedRef = useRef(paused);
   const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
 
   useEffect(() => {
     if (!imageLoaded) return;
@@ -148,10 +133,7 @@ export function HeroFogCanvas({
     if (!canvas) return;
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) {
-      onAvailabilityChange?.(false);
-      return;
-    }
+    if (mq.matches) return;
 
     let disposed = false;
     let cleanupWebGL: (() => void) | null = null;
@@ -171,30 +153,18 @@ export function HeroFogCanvas({
         failIfMajorPerformanceCaveat: true,
       });
 
-      if (!gl) {
-        onAvailabilityChange?.(false);
-        return;
-      }
+      if (!gl) return;
 
       const vert = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
       const frag = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-      if (!vert || !frag) {
-        onAvailabilityChange?.(false);
-        return;
-      }
+      if (!vert || !frag) return;
 
       const program = gl.createProgram();
-      if (!program) {
-        onAvailabilityChange?.(false);
-        return;
-      }
+      if (!program) return;
       gl.attachShader(program, vert);
       gl.attachShader(program, frag);
       gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-        onAvailabilityChange?.(false);
-        return;
-      }
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
 
       const buffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -266,7 +236,7 @@ export function HeroFogCanvas({
         if (disposed) return;
         rafId = window.requestAnimationFrame(tick);
 
-        if (contextLost || !maskReady || !inView || document.hidden || pausedRef.current) {
+        if (contextLost || !maskReady || !inView || document.hidden) {
           lastStamp = now;
           return;
         }
@@ -296,11 +266,7 @@ export function HeroFogCanvas({
         resize();
         draw();
         setReady(true);
-        onAvailabilityChange?.(true);
         rafId = window.requestAnimationFrame(tick);
-      };
-      maskImg.onerror = () => {
-        onAvailabilityChange?.(false);
       };
       maskImg.src = "/hero-fog-mask.png";
 
@@ -322,7 +288,6 @@ export function HeroFogCanvas({
         event.preventDefault();
         contextLost = true;
         setReady(false);
-        onAvailabilityChange?.(false);
       };
       canvas.addEventListener("webglcontextlost", onContextLost);
 
@@ -354,7 +319,6 @@ export function HeroFogCanvas({
         cleanupWebGL?.();
         cleanupWebGL = null;
         setReady(false);
-        onAvailabilityChange?.(false);
       }
     };
     mq.addEventListener("change", onMotionChange);
@@ -368,7 +332,7 @@ export function HeroFogCanvas({
       cleanupWebGL?.();
       mq.removeEventListener("change", onMotionChange);
     };
-  }, [imageLoaded, onAvailabilityChange]);
+  }, [imageLoaded]);
 
   return (
     <canvas

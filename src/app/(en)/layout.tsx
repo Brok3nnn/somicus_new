@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a1012",
+  themeColor: "#080c0e",
   width: "device-width",
   initialScale: 1,
 };
@@ -53,7 +53,7 @@ export default function EnglishRootLayout({
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
       </head>
-      <body className="min-h-screen bg-[#0a1012] text-[#c7d3d6] antialiased selection:bg-[#9b72f6]/30 selection:text-[#f1f5f6]">
+      <body className="min-h-screen bg-[#080c0e] text-[#c4d0d4] antialiased selection:bg-[#9b72f6]/30 selection:text-[#f3f6f7]">
         {children}
         {process.env.VERCEL ? <Analytics /> : null}
       </body>

@@ -13,24 +13,27 @@ export function LegalPage({
   const doc = LEGAL_DOCS[locale][docId];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0a1012] text-[#c7d3d6]">
+    <div className="flex min-h-screen flex-col bg-[#080c0e] text-[#c4d0d4]">
       <SiteHeader locale={locale} mode="legal" legalDoc={docId} />
 
-      <main className="mx-auto w-full max-w-[1160px] flex-1 px-5 pt-28 pb-20 sm:px-8 sm:pt-32 sm:pb-28">
-        <div className="max-w-[65ch]">
-          <p className="text-[0.9375rem] font-medium text-[#93a7ad]">{doc.updated}</p>
-          <h1 className="de-hyphen mt-2 text-[clamp(2rem,1.4rem+1.8vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-[#f1f5f6]">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-[1160px] flex-1 px-5 pt-32 pb-24 sm:px-8 sm:pt-36 sm:pb-32"
+      >
+        <div className="max-w-[64ch]">
+          <p className="text-[0.875rem] font-medium text-[#8f9fa5]">{doc.updated}</p>
+          <h1 className="de-hyphen mt-2 text-[clamp(2rem,1.4rem+1.8vw,2.65rem)] leading-[1.1] font-semibold tracking-[-0.025em] text-[#f3f6f7]">
             {doc.title}
           </h1>
-          <p className="mt-4 text-[1.0625rem] leading-[1.65] text-[#c7d3d6]">{doc.intro}</p>
+          <p className="mt-4 text-[1.0625rem] leading-[1.66] text-[#c4d0d4]">{doc.intro}</p>
 
-          <div className="mt-10 divide-y divide-[#223238] border-y border-[#223238]">
+          <div className="mt-12 divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {doc.sections.map((section) => (
-              <section key={section.heading} className="py-6">
-                <h2 className="text-[1.125rem] font-semibold text-[#f1f5f6]">
+              <section key={section.heading} className="py-7">
+                <h2 className="text-[1.125rem] font-semibold text-[#f3f6f7]">
                   {section.heading}
                 </h2>
-                <p className="mt-2 whitespace-pre-line text-[1.0625rem] leading-[1.65] text-[#c7d3d6]">
+                <p className="mt-2.5 whitespace-pre-line text-[1.0625rem] leading-[1.66] text-[#c4d0d4]">
                   {section.body}
                 </p>
               </section>

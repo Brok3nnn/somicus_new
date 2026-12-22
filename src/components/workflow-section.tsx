@@ -12,7 +12,7 @@ function BracketMark({ side }: { side: "left" | "right" }) {
       viewBox="0 0 8 18"
       className={clsx(
         "inline-block h-[1.02em] w-[0.34em] shrink-0 align-[-0.14em] text-[#9b72f6]",
-        side === "left" ? "wf-bracket-left mr-[0.06em]" : "wf-bracket-right ml-[0.06em]",
+        side === "left" ? "wf-bracket-left mr-[0.08em]" : "wf-bracket-right ml-[0.08em]",
       )}
     >
       {side === "left" ? (
@@ -20,7 +20,7 @@ function BracketMark({ side }: { side: "left" | "right" }) {
           d="M6.5 1.5 H3.2 A1.7 1.7 0 0 0 1.5 3.2 V14.8 A1.7 1.7 0 0 0 3.2 16.5 H6.5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.7"
+          strokeWidth="1.65"
           strokeLinecap="round"
         />
       ) : (
@@ -28,7 +28,7 @@ function BracketMark({ side }: { side: "left" | "right" }) {
           d="M1.5 1.5 H4.8 A1.7 1.7 0 0 1 6.5 3.2 V14.8 A1.7 1.7 0 0 1 4.8 16.5 H1.5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.7"
+          strokeWidth="1.65"
           strokeLinecap="round"
         />
       )}
@@ -40,10 +40,6 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
   const [activeTab, setActiveTab] = useState(0);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
 
-  // Animation stages:
-  // Full HTML is visible by default (no-JS & SSR = revealed = all true).
-  // After client hydration, if motion is allowed, we stage the reveal once on 50% intersection
-  // (~2.5s total) and on tab switch (<= 1.2s), canceling cleanly on rapid switches.
   const [revealedFields, setRevealedFields] = useState<Set<string> | null>(null);
   const [openFieldRevealed, setOpenFieldRevealed] = useState(true);
   const [footerRevealed, setFooterRevealed] = useState(true);
@@ -87,7 +83,6 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
       }
 
       const example = copy.examples[tabIndex] ?? copy.examples[0];
-      // Sequence in natural reading order of recognized phrases in the message
       const order: string[] = [];
       for (const seg of example.segments) {
         if (seg.fieldId && !order.includes(seg.fieldId)) {
@@ -99,7 +94,6 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
       setOpenFieldRevealed(false);
       setFooterRevealed(false);
 
-      // Initial playback: ~2.5s total. Tab switch: <= 1.1s total.
       const stepDelay = fast ? 190 : 440;
       const startDelay = fast ? 60 : 180;
 
@@ -130,7 +124,6 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
     [clearTimers, copy.examples, showAllImmediately],
   );
 
-  // Measure sliding underline for active tab (tracks row y as well on narrow screens)
   const updateIndicator = useCallback(() => {
     const activeEl = tabRefs.current[activeTab];
     const listEl = tabListRef.current;
@@ -148,7 +141,6 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
     return () => window.removeEventListener("resize", updateIndicator);
   }, [updateIndicator]);
 
-  // Initial scroll-triggered once-only animation at ~50% visibility
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     reducedMotionRef.current = mq.matches;
@@ -172,7 +164,6 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
       };
     }
 
-    // Prepare hidden pre-reveal state ONLY on client before intersection fires
     const rect = section.getBoundingClientRect();
     const alreadyHalfVisible = rect.top < window.innerHeight * 0.65 && rect.bottom > 0;
 
@@ -241,17 +232,17 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
       ref={sectionRef}
       id="workflow"
       aria-labelledby="workflow-heading"
-      className="section-anchor border-t border-[#223238] py-20 sm:py-28"
+      className="section-anchor border-t border-white/[0.08] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
-        <div className="max-w-[65ch]">
+        <div className="max-w-[62ch]">
           <h2
             id="workflow-heading"
-            className="de-hyphen text-[clamp(1.75rem,1.3rem+1.6vw,2.5rem)] leading-[1.12] font-semibold tracking-[-0.02em] text-[#f1f5f6]"
+            className="de-hyphen text-[clamp(1.75rem,1.3rem+1.45vw,2.4rem)] leading-[1.12] font-semibold tracking-[-0.025em] text-[#f3f6f7]"
           >
             {copy.h2}
           </h2>
-          <p className="mt-4 text-[1.0625rem] leading-[1.6] text-[#c7d3d6]">{copy.text}</p>
+          <p className="mt-4 text-[1.0625rem] leading-[1.64] text-[#c4d0d4]">{copy.text}</p>
         </div>
 
         {/* Keyboard-accessible tabs with sliding accent underline */}
@@ -259,7 +250,7 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
           ref={tabListRef}
           role="tablist"
           aria-label={copy.tablistAria}
-          className="relative mt-10 flex flex-wrap gap-x-5 gap-y-2 border-b border-[#223238] sm:gap-x-8"
+          className="relative mt-12 flex flex-wrap gap-x-6 gap-y-2 border-b border-white/[0.09] sm:gap-x-9"
         >
           {copy.examples.map((ex, idx) => {
             const selected = idx === activeTab;
@@ -278,8 +269,8 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
                 onClick={() => selectTab(idx)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 className={clsx(
-                  "pb-3 text-[0.9375rem] font-medium transition-colors duration-150 sm:pb-3.5 sm:text-[1rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
-                  selected ? "text-[#f1f5f6]" : "text-[#93a7ad] hover:text-[#f1f5f6]",
+                  "pb-3.5 text-[0.9375rem] font-medium transition-colors duration-150 sm:text-[1rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
+                  selected ? "text-[#f3f6f7]" : "text-[#8f9fa5] hover:text-[#f3f6f7]",
                 )}
               >
                 {ex.tabLabel}
@@ -289,7 +280,7 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
 
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 h-[2px] bg-[#9b72f6] transition-transform duration-200 ease-out"
+            className="pointer-events-none absolute top-0 left-0 h-[2px] rounded-full bg-[#9b72f6] transition-transform duration-200 ease-out"
             style={{
               width: indicator.width > 0 ? `${indicator.width}px` : "0px",
               transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
@@ -303,15 +294,15 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
           id={`workflow-panel-${current.id}`}
           role="tabpanel"
           aria-labelledby={`workflow-tab-${current.id}`}
-          className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-8"
+          className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-7"
         >
           {/* Left: Full readable incoming message with Somicus bracket markers */}
-          <div className="flex flex-col justify-between border border-[#223238] bg-[#10191c] p-6 sm:p-8 lg:col-span-6">
+          <div className="flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0d1316] p-7 sm:p-9 lg:col-span-6">
             <div>
-              <p className="text-[0.875rem] font-medium text-[#93a7ad]">
+              <p className="text-[0.8125rem] font-medium tracking-[0.01em] text-[#8f9fa5]">
                 {copy.messageHeading}
               </p>
-              <p className="mt-5 text-[1.125rem] leading-[1.85] font-normal text-[#f1f5f6]">
+              <p className="mt-6 text-[1.125rem] leading-[1.9] font-normal text-[#edf2f4]">
                 {current.segments.map((seg, idx) => {
                   if (!seg.fieldId) {
                     return <span key={idx}>{seg.text}</span>;
@@ -326,8 +317,8 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
                       onMouseEnter={() => setHighlightedId(fid)}
                       onMouseLeave={() => setHighlightedId(null)}
                       className={clsx(
-                        "wf-item inline transition-colors duration-150",
-                        active ? "bg-[#9b72f6]/20 text-[#ffffff]" : "",
+                        "wf-item inline rounded-[4px] transition-colors duration-150",
+                        active ? "bg-[#9b72f6]/18 text-[#ffffff]" : "",
                       )}
                     >
                       <BracketMark side="left" />
@@ -341,13 +332,13 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
           </div>
 
           {/* Right: Structured draft with fixed slots (zero layout shift) */}
-          <div className="flex flex-col justify-between border border-[#223238] bg-[#10191c] p-6 sm:p-8 lg:col-span-6">
+          <div className="flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0d1316] p-7 sm:p-9 lg:col-span-6">
             <div>
-              <p className="text-[0.875rem] font-medium text-[#93a7ad]">
+              <p className="text-[0.8125rem] font-medium tracking-[0.01em] text-[#8f9fa5]">
                 {copy.draftHeading}
               </p>
 
-              <dl className="mt-4 divide-y divide-[#223238] border-y border-[#223238]">
+              <dl className="mt-5 divide-y divide-white/[0.07]">
                 {current.fields.map((field) => {
                   const revealed = isFieldRevealed(field.id);
                   const active = highlightedId === field.id;
@@ -360,31 +351,33 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
                       onFocus={() => setHighlightedId(field.id)}
                       onBlur={() => setHighlightedId(null)}
                       className={clsx(
-                        "grid grid-cols-1 gap-1 px-2 py-3 transition-colors duration-150 sm:grid-cols-12 sm:items-baseline sm:gap-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9b72f6]",
-                        active ? "bg-[#17252a]" : "hover:bg-[#142024]",
+                        "grid grid-cols-1 gap-1 rounded-lg px-2.5 py-3 transition-colors duration-150 sm:grid-cols-12 sm:items-baseline sm:gap-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9b72f6]",
+                        active ? "bg-white/[0.05]" : "hover:bg-white/[0.03]",
                       )}
                     >
-                      <dt className="text-[0.9375rem] font-medium text-[#93a7ad] sm:col-span-4">
+                      <dt className="text-[0.9375rem] font-medium text-[#8f9fa5] sm:col-span-4">
                         {field.label}
                       </dt>
                       <dd
                         data-revealed={revealed ? "true" : "false"}
-                        className="wf-value text-[1.0625rem] font-normal text-[#f1f5f6] sm:col-span-8"
+                        className="wf-value text-[1.0625rem] font-normal text-[#f3f6f7] sm:col-span-8"
                       >
                         {field.value}
                       </dd>
                     </div>
                   );
                 })}
+              </dl>
 
-                {/* Open / missing field row */}
-                <div className="grid grid-cols-1 gap-1 bg-[#142024] px-2 py-3 sm:grid-cols-12 sm:items-baseline sm:gap-4">
-                  <dt className="text-[0.9375rem] font-medium text-[#f1f5f6] sm:col-span-4">
+              {/* Open / missing field row */}
+              <dl className="mt-3 rounded-xl border border-[#9b72f6]/20 bg-[#9b72f6]/[0.06] px-3 py-3.5">
+                <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:items-baseline sm:gap-4">
+                  <dt className="text-[0.9375rem] font-medium text-[#f3f6f7] sm:col-span-4">
                     {current.openField.label}
                   </dt>
                   <dd
                     data-revealed={openFieldRevealed ? "true" : "false"}
-                    className="wf-value text-[1.0625rem] font-medium text-[#b698fa] sm:col-span-8"
+                    className="wf-value text-[1.0625rem] font-medium text-[#bfa5fb] sm:col-span-8"
                   >
                     {current.openField.value}
                   </dd>
@@ -394,7 +387,7 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
 
             <p
               data-revealed={footerRevealed ? "true" : "false"}
-              className="wf-value mt-5 text-[0.9375rem] font-medium text-[#c7d3d6]"
+              className="wf-value mt-6 text-[0.875rem] font-medium text-[#9cb0b6]"
             >
               {copy.draftFooter}
             </p>

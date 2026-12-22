@@ -14,8 +14,8 @@ export default function EnglishOpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          background: "#0a1012",
-          color: "#f1f5f6",
+          background: "#080c0e",
+          color: "#f3f6f7",
           fontFamily: "sans-serif",
           padding: "80px 88px",
         }}

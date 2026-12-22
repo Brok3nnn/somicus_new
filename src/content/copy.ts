@@ -40,8 +40,6 @@ export interface LandingCopy {
     button: string;
     pilotLine: string;
     workflowLink: string;
-    pauseFogAria: string;
-    resumeFogAria: string;
   };
   mission: {
     h2: string;
@@ -79,11 +77,8 @@ export interface LandingCopy {
     stepsHeading: string;
     steps: { lead: string; body: string }[];
     contact: {
-      label: string;
       hint: string;
       button: string;
-      copyButton: string;
-      copied: string;
       mailSubject: string;
       mailBody: string;
     };
@@ -103,8 +98,6 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       button: "Pilotpartner werden",
       pilotLine: "Jetzt in der Pilotphase",
       workflowLink: "Ablauf ansehen",
-      pauseFogAria: "Nebelbewegung anhalten",
-      resumeFogAria: "Nebelbewegung fortsetzen",
     },
     mission: {
       h2: "Ihre Software kann bleiben",
@@ -324,11 +317,8 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         },
       ],
       contact: {
-        label: "Direkt per E-Mail",
         hint: "Schreiben Sie uns kurz, welche Software Sie nutzen und welche Aufgabe im Alltag viel Zeit kostet.",
         button: "Gespräch anfragen",
-        copyButton: "E-Mail kopieren",
-        copied: "Kopiert",
         mailSubject: "Pilotanfrage Somicus",
         mailBody:
           "Hallo,\n\nwir interessieren uns für einen Pilot mit Somicus.\n\nBetrieb:\nSoftware (optional):\nAufgabe / Ablauf:\n",
@@ -347,8 +337,6 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       button: "Become a pilot partner",
       pilotLine: "Now in the pilot phase",
       workflowLink: "See the workflow",
-      pauseFogAria: "Pause fog motion",
-      resumeFogAria: "Resume fog motion",
     },
     mission: {
       h2: "Keep the software you have",
@@ -563,11 +551,8 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         },
       ],
       contact: {
-        label: "Direct by email",
         hint: "Send us a short note with the software you use and which recurring task takes up your time.",
         button: "Request a call",
-        copyButton: "Copy email",
-        copied: "Copied",
         mailSubject: "Somicus Pilot Inquiry",
         mailBody:
           "Hello,\n\nWe are interested in a pilot with Somicus.\n\nCompany:\nSoftware (optional):\nWorkflow / Task:\n",

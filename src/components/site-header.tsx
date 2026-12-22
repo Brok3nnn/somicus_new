@@ -31,7 +31,14 @@ const NAV_ITEMS: Record<Locale, NavItem[]> = {
 
 const LABELS: Record<
   Locale,
-  { homeAria: string; menuOpen: string; menuClose: string; langAria: string; navAria: string }
+  {
+    homeAria: string;
+    menuOpen: string;
+    menuClose: string;
+    langAria: string;
+    navAria: string;
+    skipToContent: string;
+  }
 > = {
   de: {
     homeAria: "Somicus Startseite",
@@ -39,6 +46,7 @@ const LABELS: Record<
     menuClose: "Menü schließen",
     langAria: "Sprache wählen",
     navAria: "Hauptnavigation",
+    skipToContent: "Zum Inhalt springen",
   },
   en: {
     homeAria: "Somicus Home",
@@ -46,6 +54,7 @@ const LABELS: Record<
     menuClose: "Close menu",
     langAria: "Select language",
     navAria: "Main navigation",
+    skipToContent: "Skip to content",
   },
 };
 
@@ -65,11 +74,9 @@ export function SiteHeader({
   const items = NAV_ITEMS[locale];
   const labels = LABELS[locale];
 
-  // Transparent at top over Hero; switches to solid #0a1012 as soon as the user scrolls
+  // Transparent at top over Hero; switches to solid deep obsidian as soon as the user scrolls
   useEffect(() => {
-    if (mode !== "landing") {
-      return;
-    }
+    if (mode !== "landing") return;
 
     const updateScroll = () => {
       setScrolled(window.scrollY > 24);
@@ -78,10 +85,12 @@ export function SiteHeader({
     const frame = window.requestAnimationFrame(updateScroll);
     window.addEventListener("scroll", updateScroll, { passive: true });
     window.addEventListener("resize", updateScroll, { passive: true });
+    window.addEventListener("hashchange", updateScroll);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", updateScroll);
       window.removeEventListener("resize", updateScroll);
+      window.removeEventListener("hashchange", updateScroll);
     };
   }, [mode]);
 
@@ -186,18 +195,23 @@ export function SiteHeader({
     <header
       className={clsx(
         "fixed inset-x-0 top-0 z-40 border-b transition-colors duration-150",
-        solidHeader
-          ? "border-[#223238] bg-[#0a1012]"
-          : "border-transparent bg-transparent",
+        solidHeader ? "border-white/[0.08] bg-[#080c0e]" : "border-transparent bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between gap-6 px-5 sm:px-8">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#f3f6f7] focus:px-4 focus:py-2 focus:text-[0.875rem] focus:font-medium focus:text-[#080c0e]"
+      >
+        {labels.skipToContent}
+      </a>
+
+      <div className="mx-auto flex h-[72px] max-w-[1160px] items-center justify-between gap-6 px-5 sm:px-8">
         <a
           href={sectionHref("top")}
           aria-label={labels.homeAria}
-          className="group/logo inline-flex shrink-0 items-center py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]"
+          className="inline-flex shrink-0 items-center py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]"
         >
-          <SomicusLogo tone="light" className="h-[21px]" />
+          <SomicusLogo tone="light" className="h-[20px]" />
         </a>
 
         {/* Desktop anchor navigation */}
@@ -205,20 +219,35 @@ export function SiteHeader({
           {items.map((item) => {
             const isActive = mode === "landing" && activeSection === item.id;
             const isCta = item.id === "pilot";
+            if (isCta) {
+              return (
+                <a
+                  key={item.id}
+                  href={sectionHref(item.id)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={clsx(
+                    "rounded-full border px-4 py-1.5 text-[0.875rem] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
+                    isActive
+                      ? "border-[#f3f6f7] bg-[#f3f6f7] text-[#080c0e]"
+                      : "border-white/25 text-[#f3f6f7] hover:border-white/55 hover:text-[#ffffff]",
+                  )}
+                >
+                  {item.label}
+                </a>
+              );
+            }
             return (
               <a
                 key={item.id}
                 href={sectionHref(item.id)}
                 aria-current={isActive ? "location" : undefined}
                 className={clsx(
-                  "text-[0.9375rem] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
-                  isCta
-                    ? isActive
-                      ? "text-[#f1f5f6] underline decoration-[#9b72f6] decoration-2 underline-offset-8"
-                      : "text-[#f1f5f6] hover:text-[#b698fa]"
-                    : isActive
-                      ? "text-[#f1f5f6] underline decoration-[#9b72f6] decoration-2 underline-offset-8"
-                      : "text-[#c7d3d6] hover:text-[#f1f5f6]",
+                  "relative py-1 text-[0.875rem] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
+                  isActive
+                    ? "text-[#ffffff] after:absolute after:inset-x-0 after:-bottom-1 after:h-[1.5px] after:bg-[#f3f6f7]"
+                    : solidHeader
+                      ? "text-[#9cb0b6] hover:text-[#f3f6f7]"
+                      : "text-[#dbe6e9] hover:text-[#ffffff]",
                 )}
               >
                 {item.label}
@@ -228,26 +257,28 @@ export function SiteHeader({
         </nav>
 
         {/* Right: DE / EN switcher (DE always first) + mobile menu button */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <div
             role="group"
             aria-label={labels.langAria}
-            className="inline-flex items-center gap-1.5 text-[0.875rem] font-medium"
+            className="inline-flex items-center gap-2 text-[0.875rem]"
           >
             <Link
               href={switchHref("de")}
               hrefLang="de"
               aria-current={locale === "de" ? "true" : undefined}
               className={clsx(
-                "px-1 py-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]",
+                "px-1 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]",
                 locale === "de"
-                  ? "text-[#f1f5f6] underline decoration-[#9b72f6] decoration-2 underline-offset-4"
-                  : "text-[#93a7ad] hover:text-[#f1f5f6]",
+                  ? "font-semibold text-[#ffffff]"
+                  : solidHeader
+                    ? "font-medium text-[#8f9fa5] hover:text-[#f3f6f7]"
+                    : "font-medium text-[#bfd0d5] hover:text-[#ffffff]",
               )}
             >
               DE
             </Link>
-            <span aria-hidden="true" className="text-[#4a626a]">
+            <span aria-hidden="true" className="text-white/25">
               /
             </span>
             <Link
@@ -255,10 +286,12 @@ export function SiteHeader({
               hrefLang="en"
               aria-current={locale === "en" ? "true" : undefined}
               className={clsx(
-                "px-1 py-0.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]",
+                "px-1 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]",
                 locale === "en"
-                  ? "text-[#f1f5f6] underline decoration-[#9b72f6] decoration-2 underline-offset-4"
-                  : "text-[#93a7ad] hover:text-[#f1f5f6]",
+                  ? "font-semibold text-[#ffffff]"
+                  : solidHeader
+                    ? "font-medium text-[#8f9fa5] hover:text-[#f3f6f7]"
+                    : "font-medium text-[#bfd0d5] hover:text-[#ffffff]",
               )}
             >
               EN
@@ -271,7 +304,7 @@ export function SiteHeader({
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? labels.menuClose : labels.menuOpen}
-            className="inline-flex size-10 items-center justify-center border border-[#223238] bg-[#0a1012]/80 text-[#f1f5f6] transition-colors duration-150 hover:border-[#354c54] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]"
+            className="inline-flex size-10 items-center justify-center rounded-full text-[#f3f6f7] transition-colors duration-150 hover:bg-white/[0.08] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]"
           >
             {mobileOpen ? (
               <X className="size-5" aria-hidden="true" />
@@ -287,7 +320,7 @@ export function SiteHeader({
         <nav
           id="mobile-navigation"
           aria-label={labels.navAria}
-          className="border-t border-[#223238] bg-[#0a1012] px-5 py-6 sm:px-8 lg:hidden"
+          className="border-t border-white/[0.08] bg-[#080c0e] px-5 py-6 sm:px-8 lg:hidden"
         >
           <ul className="flex flex-col gap-1">
             {items.map((item) => {
@@ -299,8 +332,8 @@ export function SiteHeader({
                     aria-current={isActive ? "location" : undefined}
                     onClick={() => setMobileOpen(false)}
                     className={clsx(
-                      "block py-3 text-[1.125rem] font-medium transition-colors duration-150",
-                      isActive ? "text-[#f1f5f6]" : "text-[#c7d3d6] hover:text-[#f1f5f6]",
+                      "block py-3 text-[1.0625rem] font-medium transition-colors duration-150",
+                      isActive ? "text-[#ffffff]" : "text-[#b6c5ca] hover:text-[#ffffff]",
                     )}
                   >
                     {item.label}
