@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { escapeHtml, gmailSender, sendViaGmail } from "@/lib/gmail";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -63,8 +64,10 @@ export async function POST(request: Request) {
 
   const data = parsed.data;
   const sender = gmailSender();
+  const recipient = (process.env.SOMICUS_RECIPIENT_EMAIL ?? "").trim() || CONTACT_EMAIL;
+
   if (!sender) {
-    console.warn("[somicus/contact] Gmail credentials not configured; lead logged only.");
+    console.warn("[somicus/contact] Mail credentials not configured; lead logged only.");
     return NextResponse.json({ ok: true, delivery: "fallback" });
   }
 
@@ -72,12 +75,12 @@ export async function POST(request: Request) {
     ["Name", data.name],
     ["Email", data.email],
     ["Company", data.company],
-    ["Software", data.software || "—"],
+    ["Software", data.software || "none"],
     ["Language", data.locale.toUpperCase()],
     ["Message", data.message],
   ];
 
-  const subject = `Somicus Pilot Inquiry: ${data.company}${data.software ? ` (${data.software})` : ""}`;
+  const subject = `Somicus Pilot: ${data.company}${data.software ? ` (${data.software})` : ""}`;
   const html = `
     <h2 style="font-family:sans-serif;margin:0 0 12px">${escapeHtml(subject)}</h2>
     <table style="font-family:sans-serif;border-collapse:collapse">
@@ -93,7 +96,7 @@ export async function POST(request: Request) {
 
   try {
     await sendViaGmail(sender, {
-      to: [sender.address],
+      to: [recipient],
       replyTo: data.email,
       subject,
       html,

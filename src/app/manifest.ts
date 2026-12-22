@@ -4,11 +4,12 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Somicus",
     short_name: "Somicus",
-    description: "Automation infrastructure for existing enterprise software.",
+    description:
+      "Somicus entwickelt Automatisierung für bestehende Branchensoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0a0a0a",
-    theme_color: "#0a0a0a",
+    background_color: "#0a1012",
+    theme_color: "#0a1012",
     icons: [
       {
         src: "/icon.svg",

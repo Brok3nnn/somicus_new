@@ -1,693 +1,588 @@
-export type Locale = "de" | "en";
+import { CONTACT_EMAIL, type Locale } from "@/lib/site";
 
-export type PanelId = "mission" | "workflow" | "engine" | "security" | "pilot";
-export type LegalId = "imprint" | "privacy";
+export interface MessageSegment {
+  text: string;
+  fieldId?: string;
+}
 
-export interface WorkflowCase {
+export interface WorkflowField {
   id: string;
   label: string;
-  software: string;
-  flowLabel: string;
-  statement: string;
-  guardrail: string;
-  sourceFile: string;
-  fields: { key: string; value: string }[];
-  status: string;
+  value: string;
 }
 
-export interface EngineStep {
-  num: string;
-  title: string;
-  description: string;
-  cardTitle: string;
-  cardSub: string;
-  rows: { label: string; value: string; active?: boolean }[];
-  footer: string;
+export interface WorkflowExample {
+  id: string;
+  tabLabel: string;
+  segments: MessageSegment[];
+  fields: WorkflowField[];
+  openField: {
+    label: string;
+    value: string;
+  };
 }
 
-export interface SiteCopy {
+export interface EngineBlock {
+  name: string;
+  subtitle?: string;
+  job: string;
+  example: string;
+}
+
+export interface LandingCopy {
   meta: {
     title: string;
     description: string;
   };
-  nav: {
-    homeAria: string;
-    items: { id: PanelId; label: string }[];
-    cta: string;
-    menuOpen: string;
-    menuClose: string;
-    langSwitchAria: string;
-  };
   hero: {
-    headlineLine1: string;
-    headlineLine2: string;
-    subheadline: string;
-    primaryCta: string;
-  };
-  footer: {
-    location: string;
-    imprint: string;
-    privacy: string;
+    h1: string;
+    text: string;
+    button: string;
+    pilotLine: string;
+    workflowLink: string;
+    pauseFogAria: string;
+    resumeFogAria: string;
   };
   mission: {
-    eyebrow: string;
-    titleLead: string;
-    titleMuted: string;
-    body: string;
-    pillars: { num: string; title: string; detail: string }[];
-    cta: string;
+    h2: string;
+    text: string;
+    points: { lead: string; body: string }[];
   };
   workflow: {
-    eyebrow: string;
-    titleLead: string;
-    titleMuted: string;
-    cta: string;
-    cases: WorkflowCase[];
+    h2: string;
+    text: string;
+    tablistAria: string;
+    messageHeading: string;
+    draftHeading: string;
+    draftFooter: string;
+    examples: WorkflowExample[];
   };
   engine: {
-    eyebrow: string;
-    titleLead: string;
-    titleMuted: string;
-    steps: EngineStep[];
+    h2: string;
+    text: string;
+    colBlock: string;
+    colJob: string;
+    colExample: string;
+    blocks: EngineBlock[];
+    note: string;
   };
   security: {
-    eyebrow: string;
-    titleLead: string;
-    titleMuted: string;
-    principles: { title: string; detail: string }[];
-    deployments: { label: string; detail: string }[];
+    h2: string;
+    text: string;
+    points: { lead: string; body: string }[];
   };
   pilot: {
-    eyebrow: string;
-    titleLead: string;
-    titleMuted: string;
-    intro: string;
-    steps: { num: string; label: string }[];
-    directLabel: string;
+    h2: string;
+    text: string;
+    fitHeading: string;
+    fitItems: string[];
+    stepsHeading: string;
+    steps: { lead: string; body: string }[];
     form: {
       nameLabel: string;
-      namePlaceholder: string;
       companyLabel: string;
-      companyPlaceholder: string;
-      softwareLabel: string;
-      softwarePlaceholder: string;
       emailLabel: string;
-      emailPlaceholder: string;
+      softwareLabel: string;
       messageLabel: string;
-      messagePlaceholder: string;
       submit: string;
       submitting: string;
-      successTitle: string;
-      successBody: string;
-      resetButton: string;
-      errorGeneric: string;
+      successMessage: string;
+      errorMessage: string;
       errorRateLimit: string;
       errorValidation: string;
     };
   };
-  legal: Record<
-    LegalId,
-    {
-      title: string;
-      updated: string;
-      intro: string;
-      sections: { heading: string; body: string }[];
-    }
-  >;
 }
 
-export const COPY: Record<Locale, SiteCopy> = {
+export const LANDING_COPY: Record<Locale, LandingCopy> = {
   de: {
     meta: {
-      title: "Somicus · Automatisierungsinfrastruktur für bestehende Unternehmenssoftware",
+      title: "Somicus | Automatisierungsinfrastruktur für bestehende Unternehmenssoftware",
       description:
-        "Die wiederverwendbare Integration Engine, die bestehende Branchensoftware mit moderner Automatisierung verbindet – ohne Systemwechsel.",
-    },
-    nav: {
-      homeAria: "Somicus Startseite",
-      items: [
-        { id: "mission", label: "Mission" },
-        { id: "workflow", label: "Workflow" },
-        { id: "engine", label: "Engine" },
-        { id: "security", label: "Sicherheit" },
-      ],
-      cta: "Pilot anfragen",
-      menuOpen: "Menü öffnen",
-      menuClose: "Menü schließen",
-      langSwitchAria: "Sprache wählen",
+        "Somicus entwickelt Automatisierung für bestehende Branchensoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
     },
     hero: {
-      headlineLine1: "Automatisierung für",
-      headlineLine2: "bestehende Software.",
-      subheadline:
-        "Die wiederverwendbare Integration Engine, die etablierte Branchensoftware mit moderner Automatisierung verbindet – ohne Systemwechsel.",
-      primaryCta: "Pilot anfragen",
-    },
-    footer: {
-      location: "Wien · Österreich",
-      imprint: "Impressum",
-      privacy: "Datenschutz",
+      h1: "Automatisierung für bestehende Unter\u00adnehmens\u00adsoftware",
+      text: "Somicus bringt Angaben aus E-Mails und PDFs als prüfbaren Entwurf in die Software, die Ihr Betrieb schon nutzt.",
+      button: "Pilotpartner werden",
+      pilotLine: "Jetzt in der Pilotphase",
+      workflowLink: "Ablauf ansehen",
+      pauseFogAria: "Nebelbewegung anhalten",
+      resumeFogAria: "Nebelbewegung fortsetzen",
     },
     mission: {
-      eyebrow: "Mission",
-      titleLead: "Automatisierung für jedes Unternehmen.",
-      titleMuted: "Unabhängig von der Software.",
-      body: "Wir bauen die wiederverwendbare Ausführungsschicht für etablierte Branchensoftware. Bestehende Systeme bleiben führend – manuelle Übergänge aus E-Mails, PDFs und Portalen verschwinden.",
-      pillars: [
+      h2: "Ihre Software kann bleiben",
+      text: "Viele Betriebe arbeiten seit Jahren mit Branchensoftware, die zu ihren Abläufen passt. Neue Aufträge kommen aber per E-Mail oder PDF und werden von Hand übertragen. Ein Systemwechsel ist aufwendig, und oft fehlt eine passende Schnittstelle. Genau diese Lücke wollen wir schließen.",
+      points: [
         {
-          num: "01",
-          title: "Legacy First",
-          detail: "Gebaut für etablierte Windows-Branchensoftware mit fehlenden oder unvollständigen Schnittstellen.",
+          lead: "Ihr System bleibt führend.",
+          body: "Somicus ergänzt die vorhandene Software und ersetzt sie nicht.",
         },
         {
-          num: "02",
-          title: "Infrastructure, not an agency",
-          detail: "Ein gemeinsamer Kern und wiederverwendbare Adapter statt dauerhafter Einzelprojektarbeit.",
+          lead: "Anbindungen lassen sich wiederverwenden.",
+          body: "Jede Software bekommt einen eigenen Adapter auf einem gemeinsamen Kern. So soll der nächste Betrieb mit derselben Software schneller starten können.",
         },
         {
-          num: "03",
-          title: "Kontrollierte Ausführung",
-          detail: "Lokal im Betrieb, überprüfbare Entwürfe statt unbeaufsichtigter Buchungen.",
+          lead: "Ihr Team entscheidet.",
+          body: "Somicus bereitet Entwürfe vor. Menschen prüfen sie und geben sie frei.",
         },
       ],
-      cta: "Pilot anfragen",
     },
     workflow: {
-      eyebrow: "Workflow",
-      titleLead: "Ein logischer Ablauf,",
-      titleMuted: "über verschiedene Branchensysteme.",
-      cta: "Pilot anfragen",
-      cases: [
+      h2: "Von der E-Mail zum Entwurf",
+      text: "So soll ein Auftrag künftig in Ihre Software kommen. Die Beispiele sind erfunden und zeigen den geplanten Ablauf.",
+      tablistAria: "Branchenbeispiele",
+      messageHeading: "Eingegangene Nachricht",
+      draftHeading: "Entwurf",
+      draftFooter: "Entwurf. Wartet auf Prüfung durch Ihr Team.",
+      examples: [
         {
           id: "handwerk",
-          label: "Handwerk",
-          software: "Kplus · Gebäudetechnik",
-          flowLabel: "E-Mail → Serviceauftragsentwurf",
-          statement:
-            "Wartungsanfragen aus E-Mails direkt als geprüften Serviceauftrag in Ihrer bestehenden Software vorbereiten.",
-          guardrail: "Entwurf zur Freigabe — Termin und Priorisierung bleiben beim Betrieb.",
-          sourceFile: "Wartungsanfrage_1160.eml",
-          fields: [
-            { key: "Auftraggeber", value: "Hausverwaltung West" },
-            { key: "Objekt", value: "1160 Wien · Stiege 2" },
-            { key: "Zeitfenster", value: "Mo–Mi, 08:00–12:00" },
+          tabLabel: "Handwerk",
+          segments: [
+            { text: "Guten Tag, in der " },
+            { text: "Musterstraße 12, Stiege 2", fieldId: "ort" },
+            { text: ", ist die " },
+            { text: "Therme ausgefallen", fieldId: "arbeit" },
+            { text: ". Bitte um einen Termin von " },
+            { text: "Montag bis Mittwoch am Vormittag", fieldId: "zeitfenster" },
+            { text: ". " },
+            { text: "Hausverwaltung Beispiel", fieldId: "auftraggeber" },
           ],
-          status: "Entwurf angelegt · Bereit zur Freigabe",
+          fields: [
+            { id: "auftraggeber", label: "Auftraggeber", value: "Hausverwaltung Beispiel" },
+            { id: "ort", label: "Ort", value: "Musterstraße 12, Stiege 2" },
+            { id: "arbeit", label: "Arbeit", value: "Therme prüfen" },
+            { id: "zeitfenster", label: "Zeitfenster", value: "Montag bis Mittwoch, vormittags" },
+          ],
+          openField: {
+            label: "Kontakt vor Ort",
+            value: "fehlt, bitte ergänzen",
+          },
         },
         {
           id: "transport",
-          label: "Transport",
-          software: "WinDispo · Spedition",
-          flowLabel: "PDF-Frachtauftrag → Transportentwurf",
-          statement:
-            "Relationen, Gewichte und Referenzen aus Fracht-PDFs sauber in die Dispo-Maske übertragen.",
-          guardrail: "Unklare Angaben werden markiert, niemals erfunden.",
-          sourceFile: "Frachtauftrag_4821.pdf",
-          fields: [
-            { key: "Relation", value: "4050 Traun → 80939 München" },
-            { key: "Ladung", value: "12 EPAL · 6.400 kg" },
-            { key: "Fixtermin", value: "Ref. SP-4821 · 07:30" },
+          tabLabel: "Transport",
+          segments: [
+            { text: "Bitte um Übernahme von " },
+            { text: "12 Europaletten", fieldId: "ladung" },
+            { text: ", gesamt " },
+            { text: "6.400 kg", fieldId: "gewicht" },
+            { text: ", von " },
+            { text: "Wels nach Passau", fieldId: "strecke" },
+            { text: ". Ladung am " },
+            { text: "Donnerstag um 7:30 Uhr", fieldId: "ladetermin" },
+            { text: "." },
           ],
-          status: "Entwurf angelegt · Disposition prüft",
+          fields: [
+            { id: "strecke", label: "Strecke", value: "Wels nach Passau" },
+            { id: "ladung", label: "Ladung", value: "12 Europaletten" },
+            { id: "gewicht", label: "Gewicht", value: "6.400 kg" },
+            { id: "ladetermin", label: "Ladetermin", value: "Donnerstag, 7:30 Uhr" },
+          ],
+          openField: {
+            label: "Ladereferenz",
+            value: "fehlt, bitte ergänzen",
+          },
         },
         {
           id: "entsorgung",
-          label: "Entsorgung",
-          software: "Entsorgungs-ERP",
-          flowLabel: "Containerbestellung → Lieferauftrag",
-          statement:
-            "Behältertyp, Abfallart und Baustellenadresse automatisch aus eingehenden Bestellungen erfassen.",
-          guardrail: "Freigabe und Tourenplanung verbleiben vollständig im Team.",
-          sourceFile: "Muldenbestellung_Nord.eml",
-          fields: [
-            { key: "Behälter", value: "7 m³ Absetzmulde" },
-            { key: "Fraktion", value: "Bauschutt sortenrein" },
-            { key: "Lieferort", value: "Industriestraße 18" },
+          tabLabel: "Entsorgung",
+          segments: [
+            { text: "Wir brauchen am " },
+            { text: "Freitag", fieldId: "lieferung" },
+            { text: " eine " },
+            { text: "Mulde mit 7 m³", fieldId: "behaelter" },
+            { text: " für " },
+            { text: "reinen Bauschutt", fieldId: "material" },
+            { text: " auf der Baustelle " },
+            { text: "Beispielgasse 4", fieldId: "ort" },
+            { text: "." },
           ],
-          status: "Entwurf angelegt · Wartet auf Freigabe",
+          fields: [
+            { id: "behaelter", label: "Behälter", value: "Mulde, 7 m³" },
+            { id: "material", label: "Material", value: "reiner Bauschutt" },
+            { id: "ort", label: "Ort", value: "Beispielgasse 4" },
+            { id: "lieferung", label: "Lieferung", value: "Freitag" },
+          ],
+          openField: {
+            label: "Abholtermin",
+            value: "fehlt, bitte ergänzen",
+          },
         },
         {
           id: "tischlerei",
-          label: "Tischlerei",
-          software: "orgacalc · Branchen-ERP",
-          flowLabel: "Angebotsfreigabe → Auftragsentwurf",
-          statement:
-            "Maße, Materialien und Positionen aus Kundenanfragen strukturiert als Projektauftrag anlegen.",
-          guardrail: "Jeder Entwurf bleibt direkt mit dem Originaldokument verknüpft.",
-          sourceFile: "Auftrag_A2041.pdf",
-          fields: [
-            { key: "Referenz", value: "Angebot A-2041" },
-            { key: "Ausführung", value: "Eiche geölt · 4 Positionen" },
-            { key: "Zieltermin", value: "KW 14 inkl. Aufmaß" },
+          tabLabel: "Tischlerei",
+          segments: [
+            { text: "Wir nehmen Ihr " },
+            { text: "Angebot A-100", fieldId: "angebot" },
+            { text: " an. Bitte alle " },
+            { text: "vier Türen", fieldId: "positionen" },
+            { text: " in " },
+            { text: "Eiche geölt", fieldId: "ausfuehrung" },
+            { text: ". Das Aufmaß machen wir gerne " },
+            { text: "nächste Woche", fieldId: "aufmass" },
+            { text: "." },
           ],
-          status: "Entwurf angelegt · Bereit zur Prüfung",
+          fields: [
+            { id: "angebot", label: "Angebot", value: "A-100" },
+            { id: "positionen", label: "Positionen", value: "4 Türen" },
+            { id: "ausfuehrung", label: "Ausführung", value: "Eiche, geölt" },
+            { id: "aufmass", label: "Aufmaß", value: "nächste Woche" },
+          ],
+          openField: {
+            label: "Liefertermin",
+            value: "fehlt, bitte ergänzen",
+          },
         },
       ],
     },
     engine: {
-      eyebrow: "Integration Engine",
-      titleLead: "Ein gemeinsamer Kern,",
-      titleMuted: "drei Schritte bis zum Entwurf.",
-      steps: [
+      h2: "Fünf Bausteine auf einem gemeinsamen Kern",
+      text: "Jeder Baustein hat eine klare Aufgabe. Rechts sehen Sie, was mit der Anfrage der Hausverwaltung passieren soll.",
+      colBlock: "Baustein",
+      colJob: "Aufgabe",
+      colExample: "Im Beispiel",
+      blocks: [
         {
-          num: "01",
-          title: "Lesen & Normalisieren",
-          description:
-            "Dokumente aus autorisierten E-Mails oder Ordnern werden typisiert ausgelesen und in ein einheitliches Auftragsmodell überführt.",
-          cardTitle: "Canonical Data Model",
-          cardSub: "Unabhängig von LLM und Zielsoftware",
-          rows: [
-            { label: "Quelle", value: "Autorisierter Posteingang / PDF" },
-            { label: "Aktion", value: "CreateDraftOrder", active: true },
-            { label: "Prüfung", value: "Pflichtfelder & Stammdaten" },
-          ],
-          footer: "Unsicherheiten werden eskaliert statt geraten.",
+          name: "Eingang",
+          subtitle: "Input Layer",
+          job: "Nimmt E-Mails und Dokumente aus Quellen an, die Sie freigeben.",
+          example: "Die Anfrage zur Therme kommt an.",
         },
         {
-          num: "02",
-          title: "UIA-first, nicht UIA-only",
-          description:
-            "Je Software wählt der Adapter den stabilsten zulässigen Weg – von API oder XML-Import bis zu Microsoft UI Automation.",
-          cardTitle: "Adapter-Priorität",
-          cardSub: "Wechsel auf stabilere Schnittstelle ohne Neubau",
-          rows: [
-            { label: "01", value: "API / Herstellerinterface · CSV / XML" },
-            { label: "02", value: "Microsoft UI Automation (UIA)", active: true },
-            { label: "03", value: "MSAA · Vision nur als letzte Option" },
-          ],
-          footer: "Adapter werden kundenübergreifend wiederverwendet.",
+          name: "Verständnis",
+          subtitle: "Intelligence Layer",
+          job: "Liest die Angaben aus und berücksichtigt die Regeln Ihres Betriebs.",
+          example: "Adresse und Zeitfenster sind erkannt. Der Kontakt vor Ort fehlt.",
         },
         {
-          num: "03",
-          title: "Lokal ausführen & prüfen",
-          description:
-            "Der lokale Runner schreibt den Entwurf verifiziert ins Zielsystem; Mitarbeiter prüfen gegen die Quelle und geben frei.",
-          cardTitle: "Local Runner & Audit",
-          cardSub: "Kontrollierte Ausführung auf Test- oder Arbeitsplatz",
-          rows: [
-            { label: "Zustand", value: "Fenster- & Feldprüfung aktiv" },
-            { label: "Ergebnis", value: "Entwurf verifiziert · Job-ID", active: true },
-            { label: "Freigabe", value: "Menschliche Bestätigung im Betrieb" },
-          ],
-          footer: "Abbruch bei unklarem Zustand — keine Dubletten.",
+          name: "Ablauf",
+          subtitle: "Workflow Engine",
+          job: "Legt die nächsten Arbeitsschritte fest.",
+          example: "Ein Serviceauftrag soll als Entwurf angelegt werden.",
+        },
+        {
+          name: "Ausführung",
+          subtitle: "Execution Layer",
+          job: "Überträgt die Daten über eine Schnittstelle, einen Import oder die Bedienoberfläche.",
+          example: "Der Entwurf wird in der vorhandenen Software angelegt.",
+        },
+        {
+          name: "Kontrolle",
+          subtitle: "Control Layer",
+          job: "Zeigt Quelle, Entwurf und offene Fragen. Ihr Team gibt frei.",
+          example: "Das Büro ergänzt den Kontakt und prüft den Auftrag.",
         },
       ],
+      note: "Wenn es eine geeignete Schnittstelle gibt, nutzen wir sie. Wenn nicht, prüfen wir den Weg über die Bedienoberfläche.",
     },
     security: {
-      eyebrow: "Sicherheit",
-      titleLead: "Kontrollierte lokale Ausführung.",
-      titleMuted: "Von Beginn an mitgedacht.",
-      principles: [
+      h2: "Kontrolle ist Teil des Produkts",
+      text: "Diese Grundsätze gelten für unsere Entwicklung und für jeden Pilot.",
+      points: [
         {
-          title: "Minimalprinzip",
-          detail: "Zugriff ausschließlich auf vereinbarte Quellen und Zielsysteme mit begrenzten Rollen.",
+          lead: "Zuerst Testdaten.",
+          body: "Ein Pilot beginnt mit erfundenen oder ausdrücklich freigegebenen Daten. Echte Daten brauchen eine eigene Freigabe.",
         },
         {
-          title: "Entwürfe statt Buchungen",
-          detail: "Prüfbare Vorschau und klare Freigaben — keine unbeaufsichtigten Blindbuchungen.",
+          lead: "Begrenzter Zugriff.",
+          body: "Somicus soll nur die Quellen und Programme nutzen, die wir mit Ihnen vereinbaren.",
         },
         {
-          title: "Datensparsamkeit",
-          detail: "Nur notwendige Felder werden verarbeitet; Screenshots und volle Logs bleiben lokal.",
+          lead: "Entwurf vor Buchung.",
+          body: "Ihr Team prüft jeden Entwurf, bevor daraus ein Auftrag wird.",
         },
         {
-          title: "Testdaten zuerst",
-          detail: "Jeder Pilot startet ausschließlich mit synthetischen oder ausdrücklich freigegebenen Testdaten.",
-        },
-      ],
-      deployments: [
-        {
-          label: "Windows-PC (Pilot)",
-          detail: "Autorisierter Testarbeitsplatz mit lokalem Runner.",
-        },
-        {
-          label: "Dedizierte VM",
-          detail: "Eigene Benutzerumgebung für geregelten Betrieb.",
-        },
-        {
-          label: "Optional: Somicus-Box",
-          detail: "Dediziertes Gerät direkt im Kundennetz.",
+          lead: "Klare Datenwege.",
+          body: "Vor dem Start halten wir schriftlich fest, welche Daten verarbeitet werden, wo das passiert und welche Anbieter beteiligt sind.",
         },
       ],
     },
     pilot: {
-      eyebrow: "Pilot · Österreich & DACH",
-      titleLead: "Starten Sie mit",
-      titleMuted: "einem klaren Prozess.",
-      intro:
-        "Wir arbeiten direkt mit Geschäftsführung und Fachanwendern — kurz, konkret und risikofrei auf Testdaten.",
-      steps: [
-        { num: "01", label: "15–20 Min. Erstgespräch zu Software, Version & Ablauf" },
-        { num: "02", label: "Techniktest für Import, API oder UIA am Testmandanten" },
-        { num: "03", label: "Adapter v1, Review-Ansicht und beaufsichtigter Testlauf" },
+      h2: "Wir suchen unsere ersten Pilotpartner",
+      text: "Somicus ist in Entwicklung. Wir möchten mit kleinen Betrieben in Österreich an einem echten Ablauf arbeiten und herausfinden, was im Alltag wirklich hilft.",
+      fitHeading: "Das passt gut, wenn Sie",
+      fitItems: [
+        "regelmäßig Angaben aus E-Mails oder PDFs abtippen",
+        "mit einer Branchensoftware unter Windows arbeiten",
+        "eine Person haben, die uns den Ablauf zeigen kann",
       ],
-      directLabel: "Direkt per E-Mail",
+      stepsHeading: "So läuft es ab:",
+      steps: [
+        {
+          lead: "Kennenlernen.",
+          body: "In etwa 20 Minuten sprechen wir über Ihre Software und den Ablauf.",
+        },
+        {
+          lead: "Ablauf ansehen.",
+          body: "Wir gehen typische Fälle gemeinsam mit Testdaten durch.",
+        },
+        {
+          lead: "Technik prüfen.",
+          body: "Wir testen, ob eine Anbindung möglich ist, und sagen Ihnen das Ergebnis offen.",
+        },
+        {
+          lead: "Begleitet testen.",
+          body: "Wenn es passt, testen wir einen Ablauf gemeinsam in einer Testumgebung.",
+        },
+      ],
       form: {
         nameLabel: "Name",
-        namePlaceholder: "Ihr Name",
-        companyLabel: "Unternehmen",
-        companyPlaceholder: "Firmenname",
-        softwareLabel: "Software (optional)",
-        softwarePlaceholder: "z. B. Kplus, WinDispo, orgacalc",
+        companyLabel: "Betrieb",
         emailLabel: "E-Mail",
-        emailPlaceholder: "name@unternehmen.at",
-        messageLabel: "Ablauf",
-        messagePlaceholder: "Welcher manuelle Ablauf kostet aktuell am meisten Zeit?",
-        submit: "Pilot anfragen",
-        submitting: "Wird gesendet …",
-        successTitle: "Anfrage erhalten",
-        successBody: "Vielen Dank. Wir melden uns kurzfristig für ein kurzes Erstgespräch.",
-        resetButton: "Weitere Anfrage",
-        errorGeneric: "Senden fehlgeschlagen. Bitte schreiben Sie an vitanbalint@gmail.com.",
-        errorRateLimit: "Zu viele Anfragen. Bitte versuchen Sie es später erneut.",
-        errorValidation: "Bitte füllen Sie Name, Unternehmen, E-Mail und Nachricht aus.",
-      },
-    },
-    legal: {
-      imprint: {
-        title: "Impressum",
-        updated: "Stand: Dezember 2026",
-        intro: "Angaben gemäß § 5 ECG und Offenlegung gemäß § 25 Mediengesetz.",
-        sections: [
-          {
-            heading: "Medieninhaber & Kontakt",
-            body: "Bálint Vitán · Sonnenallee 105/2/1/b, 1220 Wien, Österreich\nE-Mail: vitanbalint@gmail.com · Website: www.somicus.com",
-          },
-          {
-            heading: "Ausrichtung",
-            body: "Informationen über Somicus, ein Softwareprojekt für Automatisierungs- und Integrationsinfrastruktur für bestehende Unternehmenssoftware.",
-          },
-          {
-            heading: "Haftung & Marken",
-            body: "Inhalte werden sorgfältig erstellt, ohne Gewähr für Vollständigkeit oder Aktualität. Genannte Softwarenamen sind Marken der jeweiligen Rechteinhaber und dienen ausschließlich der fachlichen Einordnung.",
-          },
-        ],
-      },
-      privacy: {
-        title: "Datenschutz",
-        updated: "Stand: Dezember 2026",
-        intro: "Diese Website setzt keine Werbe-Tracker und keine Cookies von Drittanbietern.",
-        sections: [
-          {
-            heading: "Verantwortlicher",
-            body: "Bálint Vitán, Sonnenallee 105/2/1/b, 1220 Wien, Österreich · vitanbalint@gmail.com",
-          },
-          {
-            heading: "Hosting & Analyse",
-            body: "Bereitstellung über Vercel Inc. (EU / Frankfurt) mit technisch notwendigen Zugriffslogs (Art. 6 Abs. 1 lit. f DSGVO) und cookieloser Vercel Web Analytics.",
-          },
-          {
-            heading: "Kontaktanfragen & Rechte",
-            body: "Formulardaten verarbeiten wir ausschließlich zur Bearbeitung Ihrer Anfrage über Google (Gmail) (Art. 6 Abs. 1 lit. b/f DSGVO). Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch sowie Beschwerde bei der Österreichischen Datenschutzbehörde (www.dsb.gv.at).",
-          },
-        ],
+        softwareLabel: "Software (optional)",
+        messageLabel: "Welche Aufgabe kostet Sie Zeit?",
+        submit: "Gespräch anfragen",
+        submitting: "Wird gesendet ...",
+        successMessage: "Danke für Ihre Nachricht. Wir melden uns per E-Mail.",
+        errorMessage: `Das hat nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie uns direkt an ${CONTACT_EMAIL}.`,
+        errorRateLimit: `Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später noch einmal oder schreiben Sie direkt an ${CONTACT_EMAIL}.`,
+        errorValidation:
+          "Bitte füllen Sie Name, Betrieb, eine gültige E-Mail-Adresse und Ihre Nachricht aus.",
       },
     },
   },
   en: {
     meta: {
-      title: "Somicus · Automation infrastructure for existing enterprise software",
+      title: "Somicus | Automation infrastructure for existing business software",
       description:
-        "The reusable integration engine connecting established enterprise software with modern automation — without replacing your systems.",
-    },
-    nav: {
-      homeAria: "Somicus Home",
-      items: [
-        { id: "mission", label: "Mission" },
-        { id: "workflow", label: "Workflow" },
-        { id: "engine", label: "Engine" },
-        { id: "security", label: "Security" },
-      ],
-      cta: "Request Pilot",
-      menuOpen: "Open menu",
-      menuClose: "Close menu",
-      langSwitchAria: "Select language",
+        "Somicus is building automation for existing industry software, without a system change. Now in the pilot phase.",
     },
     hero: {
-      headlineLine1: "Automation for",
-      headlineLine2: "existing software.",
-      subheadline:
-        "The reusable integration engine that connects established enterprise software with modern automation — without replacing your systems.",
-      primaryCta: "Request Pilot",
-    },
-    footer: {
-      location: "Vienna · Austria",
-      imprint: "Imprint",
-      privacy: "Privacy",
+      h1: "Automation for existing business software",
+      text: "Somicus turns details from emails and PDFs into drafts that you can check, in the software your business already uses.",
+      button: "Become a pilot partner",
+      pilotLine: "Now in the pilot phase",
+      workflowLink: "See the workflow",
+      pauseFogAria: "Pause fog motion",
+      resumeFogAria: "Resume fog motion",
     },
     mission: {
-      eyebrow: "Mission",
-      titleLead: "Automation for every business.",
-      titleMuted: "Regardless of its software.",
-      body: "We build the reusable execution layer for established industry software. Your core systems remain the system of record — manual handoffs from emails, PDFs, and portals disappear.",
-      pillars: [
+      h2: "Keep the software you have",
+      text: "Many businesses have used the same industry software for years because it fits their work. But new orders arrive by email or PDF, and someone types them in by hand. Changing the system takes a lot of effort, and a suitable interface is often missing. We want to close this gap.",
+      points: [
         {
-          num: "01",
-          title: "Legacy First",
-          detail: "Purpose-built for established Windows industry software where open APIs are missing or incomplete.",
+          lead: "Your system stays in charge.",
+          body: "Somicus adds to your current software and does not replace it.",
         },
         {
-          num: "02",
-          title: "Infrastructure, not an agency",
-          detail: "One shared core and reusable software adapters instead of custom one-off consulting projects.",
+          lead: "Connections can be reused.",
+          body: "Each software gets its own adapter on a shared core. The next business with the same software should be able to start faster.",
         },
         {
-          num: "03",
-          title: "Controlled Execution",
-          detail: "Runs locally with verifiable drafts rather than unsupervised autonomous commits.",
+          lead: "Your team decides.",
+          body: "Somicus prepares drafts. People check and approve them.",
         },
       ],
-      cta: "Request Pilot",
     },
     workflow: {
-      eyebrow: "Workflow",
-      titleLead: "One logical workflow,",
-      titleMuted: "across existing industry systems.",
-      cta: "Request Pilot",
-      cases: [
+      h2: "From email to draft",
+      text: "This is how an order should reach your software in the future. The examples are fictional and show the planned workflow.",
+      tablistAria: "Industry examples",
+      messageHeading: "Incoming message",
+      draftHeading: "Draft",
+      draftFooter: "Draft. Waiting for your team to check it.",
+      examples: [
         {
-          id: "handwerk",
-          label: "Trades",
-          software: "Kplus · Building Services",
-          flowLabel: "Email → Service Order Draft",
-          statement:
-            "Turn incoming maintenance emails directly into verified service order drafts inside your existing software.",
-          guardrail: "Drafts for approval — scheduling and priorities stay with your team.",
-          sourceFile: "Service_Request_1160.eml",
-          fields: [
-            { key: "Client", value: "Property Mgmt West" },
-            { key: "Location", value: "1160 Vienna · Staircase 2" },
-            { key: "Access", value: "Mon–Wed, 08:00–12:00" },
+          id: "trades",
+          tabLabel: "Trades",
+          segments: [
+            { text: "Hello, the " },
+            { text: "boiler", fieldId: "job" },
+            { text: " at " },
+            { text: "Musterstraße 12, staircase 2", fieldId: "location" },
+            { text: ", has stopped working. Please send someone on " },
+            { text: "a morning from Monday to Wednesday", fieldId: "time" },
+            { text: ". " },
+            { text: "Beispiel Property Management", fieldId: "client" },
           ],
-          status: "Draft created · Ready for approval",
+          fields: [
+            { id: "client", label: "Client", value: "Beispiel Property Management" },
+            { id: "location", label: "Location", value: "Musterstraße 12, staircase 2" },
+            { id: "job", label: "Job", value: "Check boiler" },
+            { id: "time", label: "Time", value: "Monday to Wednesday, morning" },
+          ],
+          openField: {
+            label: "On-site contact",
+            value: "missing, please add",
+          },
         },
         {
           id: "transport",
-          label: "Logistics",
-          software: "WinDispo · Freight Dispatch",
-          flowLabel: "Freight PDF → Transport Draft",
-          statement:
-            "Extract routes, pallet weights, and references from freight PDFs straight into your dispatch screen.",
-          guardrail: "Ambiguous fields are flagged for review — never guessed.",
-          sourceFile: "FreightOrder_4821.pdf",
-          fields: [
-            { key: "Route", value: "4050 Traun → 80939 Munich" },
-            { key: "Cargo", value: "12 EPAL · 6,400 kg" },
-            { key: "Slot", value: "Ref. SP-4821 · 07:30" },
+          tabLabel: "Transport",
+          segments: [
+            { text: "Please collect " },
+            { text: "12 Euro pallets", fieldId: "cargo" },
+            { text: ", " },
+            { text: "6,400 kg", fieldId: "weight" },
+            { text: " in total, from " },
+            { text: "Wels and deliver them to Passau", fieldId: "route" },
+            { text: ". Loading is on " },
+            { text: "Thursday at 7:30", fieldId: "loading" },
+            { text: "." },
           ],
-          status: "Draft created · Dispatch review",
+          fields: [
+            { id: "route", label: "Route", value: "Wels to Passau" },
+            { id: "cargo", label: "Cargo", value: "12 Euro pallets" },
+            { id: "weight", label: "Weight", value: "6,400 kg" },
+            { id: "loading", label: "Loading", value: "Thursday, 7:30" },
+          ],
+          openField: {
+            label: "Loading reference",
+            value: "missing, please add",
+          },
         },
         {
-          id: "entsorgung",
-          label: "Waste",
-          software: "Waste Management ERP",
-          flowLabel: "Container Order → Delivery Draft",
-          statement:
-            "Capture container size, waste fraction, and jobsite details automatically from incoming orders.",
-          guardrail: "Final sign-off and routing remain fully in your operators' hands.",
-          sourceFile: "Container_Order_North.eml",
-          fields: [
-            { key: "Container", value: "7 m³ Skip" },
-            { key: "Material", value: "Clean rubble" },
-            { key: "Site", value: "Industriestraße 18" },
+          id: "waste",
+          tabLabel: "Waste",
+          segments: [
+            { text: "We need a " },
+            { text: "7 m³ skip", fieldId: "container" },
+            { text: " for " },
+            { text: "clean rubble", fieldId: "material" },
+            { text: " on " },
+            { text: "Friday", fieldId: "delivery" },
+            { text: " at the site at " },
+            { text: "Beispielgasse 4", fieldId: "location" },
+            { text: "." },
           ],
-          status: "Draft created · Awaiting check",
+          fields: [
+            { id: "container", label: "Container", value: "Skip, 7 m³" },
+            { id: "material", label: "Material", value: "Clean rubble" },
+            { id: "location", label: "Location", value: "Beispielgasse 4" },
+            { id: "delivery", label: "Delivery", value: "Friday" },
+          ],
+          openField: {
+            label: "Collection date",
+            value: "missing, please add",
+          },
         },
         {
-          id: "tischlerei",
-          label: "Joinery",
-          software: "orgacalc · Vertical ERP",
-          flowLabel: "Quote Approval → Project Draft",
-          statement:
-            "Structure dimensions, finishes, and line items from client approvals directly into your ERP order draft.",
-          guardrail: "Every draft stays linked side-by-side to its original source file.",
-          sourceFile: "Order_A2041.pdf",
-          fields: [
-            { key: "Reference", value: "Quote A-2041" },
-            { key: "Finish", value: "Oiled oak · 4 items" },
-            { key: "Target", value: "CW 14 incl. measurement" },
+          id: "joinery",
+          tabLabel: "Joinery",
+          segments: [
+            { text: "We accept your " },
+            { text: "quote A-100", fieldId: "quote" },
+            { text: ". Please make all " },
+            { text: "four doors", fieldId: "items" },
+            { text: " in " },
+            { text: "oiled oak", fieldId: "finish" },
+            { text: ". You can take the measurements " },
+            { text: "next week", fieldId: "measurement" },
+            { text: "." },
           ],
-          status: "Draft created · Ready to review",
+          fields: [
+            { id: "quote", label: "Quote", value: "A-100" },
+            { id: "items", label: "Items", value: "4 doors" },
+            { id: "finish", label: "Finish", value: "Oiled oak" },
+            { id: "measurement", label: "Measurement", value: "Next week" },
+          ],
+          openField: {
+            label: "Delivery date",
+            value: "missing, please add",
+          },
         },
       ],
     },
     engine: {
-      eyebrow: "Integration Engine",
-      titleLead: "One shared core,",
-      titleMuted: "three steps to a verified draft.",
-      steps: [
+      h2: "Five building blocks on one shared core",
+      text: "Each building block has one clear job. On the right you can see what should happen to the request from the property manager.",
+      colBlock: "Building block",
+      colJob: "Job",
+      colExample: "In the example",
+      blocks: [
         {
-          num: "01",
-          title: "Extract & Normalize",
-          description:
-            "Documents from authorized inboxes or folders are parsed into typed fields and mapped to one canonical order model.",
-          cardTitle: "Canonical Data Model",
-          cardSub: "Decoupled from any single LLM or ERP",
-          rows: [
-            { label: "Input", value: "Authorized inbox / PDF" },
-            { label: "Action", value: "CreateDraftOrder", active: true },
-            { label: "Checks", value: "Required fields & master data" },
-          ],
-          footer: "Uncertainties escalate explicitly — never hallucinated.",
+          name: "Input Layer",
+          job: "Receives emails and documents from sources that you approve.",
+          example: "The boiler request arrives.",
         },
         {
-          num: "02",
-          title: "UIA-first, not UIA-only",
-          description:
-            "Each adapter selects the most robust authorized path — from vendor APIs or XML imports down to Microsoft UI Automation.",
-          cardTitle: "Adapter Priority",
-          cardSub: "Upgrade interfaces without rebuilding workflows",
-          rows: [
-            { label: "01", value: "Vendor API · CSV / XML Import" },
-            { label: "02", value: "Microsoft UI Automation (UIA)", active: true },
-            { label: "03", value: "MSAA · Vision only as last resort" },
-          ],
-          footer: "Adapters compound across customers on the same software.",
+          name: "Intelligence Layer",
+          job: "Reads the details and follows the rules of your business.",
+          example: "The address and time are clear. The on-site contact is missing.",
         },
         {
-          num: "03",
-          title: "Execute Locally & Review",
-          description:
-            "A controlled local runner writes and verifies the draft inside the target system; your team reviews and approves.",
-          cardTitle: "Local Runner & Audit",
-          cardSub: "Controlled execution on test or dedicated machine",
-          rows: [
-            { label: "Guard", value: "Window & field state verification" },
-            { label: "Output", value: "Verified draft · Job ID", active: true },
-            { label: "Sign-off", value: "Human approval in your workflow" },
-          ],
-          footer: "Deterministic abort on unexpected UI state — zero duplicates.",
+          name: "Workflow Engine",
+          job: "Decides which steps come next.",
+          example: "A service order should be created as a draft.",
+        },
+        {
+          name: "Execution Layer",
+          job: "Transfers the data through an interface, an import or the user interface.",
+          example: "The draft is created in the existing software.",
+        },
+        {
+          name: "Control Layer",
+          job: "Shows the source, the draft and open questions. Your team approves.",
+          example: "The office adds the contact and checks the order.",
         },
       ],
+      note: "If a suitable interface exists, we use it. If not, we check whether we can work through the user interface.",
     },
     security: {
-      eyebrow: "Security",
-      titleLead: "Controlled local execution.",
-      titleMuted: "Built in from day one.",
-      principles: [
+      h2: "Control is part of the product",
+      text: "These principles guide our development and every pilot.",
+      points: [
         {
-          title: "Least Privilege",
-          detail: "Access scoped strictly to agreed sources and target systems under dedicated roles.",
+          lead: "Test data first.",
+          body: "A pilot starts with fictional data or data that you have clearly approved. Real data needs a separate approval.",
         },
         {
-          title: "Drafts Over Commits",
-          detail: "Inspectable previews and explicit approvals — never unsupervised risky bookings.",
+          lead: "Limited access.",
+          body: "Somicus should only use the sources and programs that we agree on with you.",
         },
         {
-          title: "Data Minimization",
-          detail: "Process only required fields; screenshots and raw logs stay local by default.",
+          lead: "Draft before booking.",
+          body: "Your team checks each draft before it becomes an order.",
         },
         {
-          title: "Test Data First",
-          detail: "Every pilot starts exclusively with synthetic or explicitly approved test data.",
-        },
-      ],
-      deployments: [
-        {
-          label: "Windows PC (Pilot)",
-          detail: "Authorized test workstation with a supervised local runner.",
-        },
-        {
-          label: "Dedicated VM",
-          detail: "Isolated user session for scheduled or parallel operations.",
-        },
-        {
-          label: "Optional: Somicus-Box",
-          detail: "Dedicated appliance directly inside your company network.",
+          lead: "Clear data paths.",
+          body: "Before we start, we put in writing which data is processed, where this happens and which providers are involved.",
         },
       ],
     },
     pilot: {
-      eyebrow: "Pilot · Austria & DACH",
-      titleLead: "Start with",
-      titleMuted: "one clear workflow.",
-      intro:
-        "We work directly with leadership and operators — concise, structured, and tested on safe data first.",
-      steps: [
-        { num: "01", label: "15–20 min intro call on software, version & volume" },
-        { num: "02", label: "Technical check for import, API, or UIA on a test tenant" },
-        { num: "03", label: "Adapter v1, review view, and supervised test run" },
+      h2: "We are looking for our first pilot partners",
+      text: "Somicus is in development. We want to work with small businesses in Austria on a real workflow and find out what helps in daily work.",
+      fitHeading: "It is a good fit if you",
+      fitItems: [
+        "often type details from emails or PDFs into your software",
+        "use industry software on Windows",
+        "have someone who can show us the workflow",
       ],
-      directLabel: "Direct email",
+      stepsHeading: "How it works:",
+      steps: [
+        {
+          lead: "First call.",
+          body: "We talk about your software and workflow for about 20 minutes.",
+        },
+        {
+          lead: "Review the workflow.",
+          body: "We go through typical cases together with test data.",
+        },
+        {
+          lead: "Technical check.",
+          body: "We test whether a connection is possible and tell you the result openly.",
+        },
+        {
+          lead: "Supervised test.",
+          body: "If it fits, we test one workflow together in a test environment.",
+        },
+      ],
       form: {
         nameLabel: "Name",
-        namePlaceholder: "Your name",
         companyLabel: "Company",
-        companyPlaceholder: "Company name",
-        softwareLabel: "Software (optional)",
-        softwarePlaceholder: "e.g. Kplus, WinDispo, orgacalc",
         emailLabel: "Email",
-        emailPlaceholder: "name@company.com",
-        messageLabel: "Workflow",
-        messagePlaceholder: "Which recurring manual workflow takes the most time today?",
-        submit: "Request Pilot",
-        submitting: "Sending …",
-        successTitle: "Request received",
-        successBody: "Thank you. We will follow up shortly to schedule a brief intro call.",
-        resetButton: "Send another",
-        errorGeneric: "Could not send right now. Please write to vitanbalint@gmail.com.",
-        errorRateLimit: "Too many requests. Please try again later.",
-        errorValidation: "Please complete name, company, valid email, and message.",
-      },
-    },
-    legal: {
-      imprint: {
-        title: "Imprint",
-        updated: "As of: December 2026",
-        intro: "Information pursuant to § 5 Austrian ECG and § 25 Austrian Media Act.",
-        sections: [
-          {
-            heading: "Media Owner & Contact",
-            body: "Bálint Vitán · Sonnenallee 105/2/1/b, 1220 Vienna, Austria\nEmail: vitanbalint@gmail.com · Website: www.somicus.com",
-          },
-          {
-            heading: "Purpose",
-            body: "Information about Somicus, a software project building automation and integration infrastructure for existing enterprise software.",
-          },
-          {
-            heading: "Liability & Trademarks",
-            body: "Content is prepared with care without guarantee of completeness or currency. Referenced software names are trademarks of their respective owners without affiliation.",
-          },
-        ],
-      },
-      privacy: {
-        title: "Privacy Policy",
-        updated: "As of: December 2026",
-        intro: "This website uses no advertising trackers and sets no third-party cookies.",
-        sections: [
-          {
-            heading: "Controller",
-            body: "Bálint Vitán, Sonnenallee 105/2/1/b, 1220 Vienna, Austria · vitanbalint@gmail.com",
-          },
-          {
-            heading: "Hosting & Analytics",
-            body: "Hosted via Vercel Inc. (EU Frankfurt) with technically necessary access logs (Art. 6(1)(f) GDPR) and cookieless Vercel Web Analytics.",
-          },
-          {
-            heading: "Inquiries & Rights",
-            body: "Form submissions are processed solely to handle your inquiry via Google (Gmail) (Art. 6(1)(b)/(f) GDPR). You have rights of access, rectification, erasure, restriction, objection, and complaint with the Austrian Data Protection Authority (www.dsb.gv.at).",
-          },
-        ],
+        softwareLabel: "Software (optional)",
+        messageLabel: "Which task takes up your time?",
+        submit: "Request a call",
+        submitting: "Sending ...",
+        successMessage: "Thank you for your message. We will reply by email.",
+        errorMessage: `Something went wrong. Please try again or write to us at ${CONTACT_EMAIL}.`,
+        errorRateLimit: `Too many requests in a short time. Please try again later or write directly to ${CONTACT_EMAIL}.`,
+        errorValidation:
+          "Please fill in your name, company, a valid email address and your message.",
       },
     },
   },

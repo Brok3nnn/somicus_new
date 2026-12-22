@@ -1,33 +1,44 @@
 import type { MetadataRoute } from "next";
-import { pagePath, type PageId } from "@/lib/routes";
-
-const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.somicus.com";
-
-const PAGES: PageId[] = [
-  "home",
-  "mission",
-  "workflow",
-  "engine",
-  "security",
-  "pilot",
-  "imprint",
-  "privacy",
-];
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
-  return PAGES.flatMap((page) => [
+  return [
     {
-      url: `${baseUrl}${pagePath("en", page)}`,
+      url: `${SITE_URL}/`,
       lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: page === "home" ? 1 : 0.8,
+      changeFrequency: "weekly",
+      priority: 1,
     },
     {
-      url: `${baseUrl}${pagePath("de", page)}`,
+      url: `${SITE_URL}/en`,
       lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: page === "home" ? 1 : 0.8,
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
-  ]);
+    {
+      url: `${SITE_URL}/impressum`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/datenschutz`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/en/imprint`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/en/privacy`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+  ];
 }
