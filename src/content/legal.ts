@@ -1,4 +1,4 @@
-import type { Locale } from "@/lib/site";
+import { CONTACT_EMAIL, type Locale } from "@/lib/site";
 
 export interface LegalDocument {
   title: string;
@@ -7,10 +7,6 @@ export interface LegalDocument {
   sections: { heading: string; body: string }[];
 }
 
-/**
- * Existing legal texts preserved verbatim per instructions (do not modify legal content).
- * Note: References to vitanbalint@gmail.com inside these documents are reported separately.
- */
 export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocument>> = {
   de: {
     imprint: {
@@ -20,7 +16,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
       sections: [
         {
           heading: "Medieninhaber & Kontakt",
-          body: "Bálint Vitán · Sonnenallee 105/2/1/b, 1220 Wien, Österreich\nE-Mail: vitanbalint@gmail.com · Website: www.somicus.com",
+          body: `Bálint Vitán · Sonnenallee 105/2/1/b, 1220 Wien, Österreich\nE-Mail: vitanbalint@gmail.com, ${CONTACT_EMAIL}\nWebsite: www.somicus.com`,
         },
         {
           heading: "Ausrichtung",
@@ -39,7 +35,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
       sections: [
         {
           heading: "Verantwortlicher",
-          body: "Bálint Vitán, Sonnenallee 105/2/1/b, 1220 Wien, Österreich · vitanbalint@gmail.com",
+          body: `Bálint Vitán, Sonnenallee 105/2/1/b, 1220 Wien, Österreich\nE-Mail: vitanbalint@gmail.com, ${CONTACT_EMAIL}`,
         },
         {
           heading: "Hosting & Analyse",
@@ -47,7 +43,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
         },
         {
           heading: "Kontaktanfragen & Rechte",
-          body: "Formulardaten verarbeiten wir ausschließlich zur Bearbeitung Ihrer Anfrage über Google (Gmail) (Art. 6 Abs. 1 lit. b/f DSGVO). Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch sowie Beschwerde bei der Österreichischen Datenschutzbehörde (www.dsb.gv.at).",
+          body: "Wenn Sie uns per E-Mail schreiben, verarbeiten wir Ihre Angaben ausschließlich zur Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. b/f DSGVO). Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch sowie Beschwerde bei der Österreichischen Datenschutzbehörde (www.dsb.gv.at).",
         },
       ],
     },
@@ -60,7 +56,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
       sections: [
         {
           heading: "Media Owner & Contact",
-          body: "Bálint Vitán · Sonnenallee 105/2/1/b, 1220 Vienna, Austria\nEmail: vitanbalint@gmail.com · Website: www.somicus.com",
+          body: `Bálint Vitán · Sonnenallee 105/2/1/b, 1220 Vienna, Austria\nEmail: vitanbalint@gmail.com, ${CONTACT_EMAIL}\nWebsite: www.somicus.com`,
         },
         {
           heading: "Purpose",
@@ -79,7 +75,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
       sections: [
         {
           heading: "Controller",
-          body: "Bálint Vitán, Sonnenallee 105/2/1/b, 1220 Vienna, Austria · vitanbalint@gmail.com",
+          body: `Bálint Vitán, Sonnenallee 105/2/1/b, 1220 Vienna, Austria\nEmail: vitanbalint@gmail.com, ${CONTACT_EMAIL}`,
         },
         {
           heading: "Hosting & Analytics",
@@ -87,7 +83,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
         },
         {
           heading: "Inquiries & Rights",
-          body: "Form submissions are processed solely to handle your inquiry via Google (Gmail) (Art. 6(1)(b)/(f) GDPR). You have rights of access, rectification, erasure, restriction, objection, and complaint with the Austrian Data Protection Authority (www.dsb.gv.at).",
+          body: "When you write to us by email, we process your details solely to handle your inquiry (Art. 6(1)(b)/(f) GDPR). You have rights of access, rectification, erasure, restriction, objection, and complaint with the Austrian Data Protection Authority (www.dsb.gv.at).",
         },
       ],
     },

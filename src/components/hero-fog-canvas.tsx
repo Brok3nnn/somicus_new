@@ -80,34 +80,35 @@ void main() {
   vec2 aspectUv = vec2(imgUv.x * (u_imgSize.x / u_imgSize.y), imgUv.y);
   float t = u_time;
 
-  // Slow organic domain warp so fog reshapes continuously without any loop
+  // Slow organic domain warp so mist continuously changes shape
   vec2 warpA = vec2(
-    fbm2(aspectUv * 1.35 + vec2(t * 0.022, -t * 0.008)),
-    fbm2(aspectUv * 1.35 + vec2(-t * 0.014, t * 0.012) + vec2(5.2, 1.3))
+    fbm2(aspectUv * 1.3 + vec2(t * 0.020, -t * 0.007)),
+    fbm2(aspectUv * 1.3 + vec2(-t * 0.013, t * 0.011) + vec2(5.2, 1.3))
   );
 
-  // Layer 1: Broad slow alpine mist bank
-  vec2 p1 = aspectUv * vec2(1.85, 1.45) - vec2(t * 0.048, -t * 0.010) + (warpA - 0.5) * 0.65;
-  float fog1 = smoothstep(0.28, 0.78, fbm3(p1));
+  // Layer 1: Broad slow mist bank drifting across ridges and sky
+  vec2 p1 = aspectUv * vec2(1.8, 1.4) - vec2(t * 0.044, -t * 0.009) + (warpA - 0.5) * 0.6;
+  float fog1 = smoothstep(0.32, 0.82, fbm3(p1));
 
-  // Layer 2: Finer faster wisps drifting in roughly the same direction
-  vec2 p2 = aspectUv * vec2(3.6, 2.75) - vec2(t * 0.088, -t * 0.020) + (warpA - 0.5) * 0.42;
-  float fog2 = smoothstep(0.32, 0.80, fbm3(p2));
+  // Layer 2: Finer faster wisps moving in roughly the same direction through valleys
+  vec2 p2 = aspectUv * vec2(3.5, 2.7) - vec2(t * 0.082, -t * 0.018) + (warpA - 0.5) * 0.38;
+  float fog2 = smoothstep(0.36, 0.84, fbm3(p2));
 
-  float density = (fog1 * 0.62 + fog2 * 0.50) * mask;
+  float density = (fog1 * 0.58 + fog2 * 0.48) * mask;
 
-  // Keep left-side hero text zone calm and crisp; dissolve before bottom edge
-  float textCalm = mix(0.62, 1.0, smoothstep(0.08, 0.56, topUv.x));
-  float bottomFade = 1.0 - smoothstep(0.80, 0.96, topUv.y);
+  // Keep left text zone calm and clear; fade out cleanly near bottom edge
+  float textCalm = mix(0.55, 1.0, smoothstep(0.10, 0.55, topUv.x));
+  float bottomFade = 1.0 - smoothstep(0.78, 0.94, topUv.y);
   density *= textCalm * bottomFade;
 
   // Cool blue-teal mist tones sampled from hero-bg.jpg (never pure white)
-  vec3 deepMist = vec3(0.41, 0.54, 0.58);
-  vec3 lightMist = vec3(0.60, 0.71, 0.73);
+  vec3 deepMist = vec3(0.45, 0.58, 0.62);
+  vec3 lightMist = vec3(0.62, 0.73, 0.75);
   vec3 color = mix(deepMist, lightMist, clamp(fog2 * 0.85, 0.0, 1.0));
 
-  float alpha = clamp(density * 0.42, 0.0, 0.42);
-  gl_FragColor = vec4(color, alpha);
+  float alpha = clamp(density * 0.28, 0.0, 0.28);
+  // Premultiplied alpha output for artifact-free compositing across Safari, Chrome, and Firefox
+  gl_FragColor = vec4(color * alpha, alpha);
 }
 `;
 
@@ -165,7 +166,7 @@ export function HeroFogCanvas({
         antialias: false,
         depth: false,
         stencil: false,
-        premultipliedAlpha: false,
+        premultipliedAlpha: true,
         powerPreference: "low-power",
         failIfMajorPerformanceCaveat: true,
       });
@@ -257,7 +258,7 @@ export function HeroFogCanvas({
         gl.uniform1f(uTime, simTime);
         gl.uniform2f(uCanvasSize, cssW, cssH);
         gl.uniform2f(uImgSize, 1344.0, 756.0);
-        gl.uniform2f(uObjPos, 0.5, 0.52);
+        gl.uniform2f(uObjPos, 0.5, 0.5);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       };
 
@@ -277,7 +278,7 @@ export function HeroFogCanvas({
         }
 
         const deltaMs = now - lastStamp;
-        if (deltaMs < 33) return; // ~30 fps cap
+        if (deltaMs < 33) return;
         lastStamp = now;
 
         simTime += Math.min(deltaMs, 100) * 0.001;
@@ -338,7 +339,6 @@ export function HeroFogCanvas({
       };
     };
 
-    // Defer WebGL setup until after initial hero paint & main-thread idle to keep mobile TBT minimal
     const scheduleBoot = () => {
       if (typeof window.requestIdleCallback === "function") {
         idleId = window.requestIdleCallback(() => boot(), { timeout: 1400 });

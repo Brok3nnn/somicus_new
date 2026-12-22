@@ -2,7 +2,7 @@ import { LANDING_COPY } from "@/content/copy";
 import type { Locale } from "@/lib/site";
 import { EngineSection } from "@/components/engine-section";
 import { HeroSection } from "@/components/hero-section";
-import { PilotForm } from "@/components/pilot-form";
+import { PilotContact } from "@/components/pilot-contact";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WorkflowSection } from "@/components/workflow-section";
@@ -22,7 +22,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
         <section
           id="mission"
           aria-labelledby="mission-heading"
-          className="section-anchor py-20 sm:py-28"
+          className="section-anchor pt-16 pb-20 sm:pt-20 sm:pb-28"
         >
           <div className="mx-auto grid max-w-[1160px] grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-5">
@@ -142,7 +142,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
             </div>
 
             <div className="lg:col-span-6 lg:col-start-7">
-              <PilotForm locale={locale} copy={copy.pilot.form} />
+              <PilotContact copy={copy.pilot.contact} />
             </div>
           </div>
         </section>

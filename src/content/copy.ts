@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, type Locale } from "@/lib/site";
+import type { Locale } from "@/lib/site";
 
 export interface MessageSegment {
   text: string;
@@ -78,18 +78,14 @@ export interface LandingCopy {
     fitItems: string[];
     stepsHeading: string;
     steps: { lead: string; body: string }[];
-    form: {
-      nameLabel: string;
-      companyLabel: string;
-      emailLabel: string;
-      softwareLabel: string;
-      messageLabel: string;
-      submit: string;
-      submitting: string;
-      successMessage: string;
-      errorMessage: string;
-      errorRateLimit: string;
-      errorValidation: string;
+    contact: {
+      label: string;
+      hint: string;
+      button: string;
+      copyButton: string;
+      copied: string;
+      mailSubject: string;
+      mailBody: string;
     };
   };
 }
@@ -327,19 +323,15 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
           body: "Wenn es passt, testen wir einen Ablauf gemeinsam in einer Testumgebung.",
         },
       ],
-      form: {
-        nameLabel: "Name",
-        companyLabel: "Betrieb",
-        emailLabel: "E-Mail",
-        softwareLabel: "Software (optional)",
-        messageLabel: "Welche Aufgabe kostet Sie Zeit?",
-        submit: "Gespräch anfragen",
-        submitting: "Wird gesendet ...",
-        successMessage: "Danke für Ihre Nachricht. Wir melden uns per E-Mail.",
-        errorMessage: `Das hat nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie uns direkt an ${CONTACT_EMAIL}.`,
-        errorRateLimit: `Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es später noch einmal oder schreiben Sie direkt an ${CONTACT_EMAIL}.`,
-        errorValidation:
-          "Bitte füllen Sie Name, Betrieb, eine gültige E-Mail-Adresse und Ihre Nachricht aus.",
+      contact: {
+        label: "Direkt per E-Mail",
+        hint: "Schreiben Sie uns kurz, welche Software Sie nutzen und welche Aufgabe im Alltag viel Zeit kostet.",
+        button: "Gespräch anfragen",
+        copyButton: "E-Mail kopieren",
+        copied: "Kopiert",
+        mailSubject: "Pilotanfrage Somicus",
+        mailBody:
+          "Hallo,\n\nwir interessieren uns für einen Pilot mit Somicus.\n\nBetrieb:\nSoftware (optional):\nAufgabe / Ablauf:\n",
       },
     },
   },
@@ -570,19 +562,15 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
           body: "If it fits, we test one workflow together in a test environment.",
         },
       ],
-      form: {
-        nameLabel: "Name",
-        companyLabel: "Company",
-        emailLabel: "Email",
-        softwareLabel: "Software (optional)",
-        messageLabel: "Which task takes up your time?",
-        submit: "Request a call",
-        submitting: "Sending ...",
-        successMessage: "Thank you for your message. We will reply by email.",
-        errorMessage: `Something went wrong. Please try again or write to us at ${CONTACT_EMAIL}.`,
-        errorRateLimit: `Too many requests in a short time. Please try again later or write directly to ${CONTACT_EMAIL}.`,
-        errorValidation:
-          "Please fill in your name, company, a valid email address and your message.",
+      contact: {
+        label: "Direct by email",
+        hint: "Send us a short note with the software you use and which recurring task takes up your time.",
+        button: "Request a call",
+        copyButton: "Copy email",
+        copied: "Copied",
+        mailSubject: "Somicus Pilot Inquiry",
+        mailBody:
+          "Hello,\n\nWe are interested in a pilot with Somicus.\n\nCompany:\nSoftware (optional):\nWorkflow / Task:\n",
       },
     },
   },

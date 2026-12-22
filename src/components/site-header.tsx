@@ -65,20 +65,14 @@ export function SiteHeader({
   const items = NAV_ITEMS[locale];
   const labels = LABELS[locale];
 
-  // Track hero visibility -> solid header background after leaving hero
+  // Transparent at top over Hero; switches to solid #0a1012 as soon as the user scrolls
   useEffect(() => {
     if (mode !== "landing") {
       return;
     }
 
-    const heroEl = document.getElementById("top");
     const updateScroll = () => {
-      if (!heroEl) {
-        setScrolled(window.scrollY > 40);
-        return;
-      }
-      const rect = heroEl.getBoundingClientRect();
-      setScrolled(rect.bottom <= 72);
+      setScrolled(window.scrollY > 24);
     };
 
     const frame = window.requestAnimationFrame(updateScroll);
