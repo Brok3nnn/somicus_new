@@ -31,9 +31,9 @@ export default function OpenGraphImage() {
             letterSpacing: "-0.02em",
           }}
         >
-          <span style={{ color: "#ffd966" }}>[</span>
+          <span style={{ color: "#dccffa" }}>[</span>
           <span>Somicus</span>
-          <span style={{ color: "#ffd966" }}>]</span>
+          <span style={{ color: "#dccffa" }}>]</span>
         </div>
         <div
           style={{
@@ -44,7 +44,7 @@ export default function OpenGraphImage() {
             maxWidth: "960px",
           }}
         >
-          Automatisierung für bestehende Unternehmenssoftware
+          KI für die Software, die Sie schon haben
         </div>
         <div
           style={{
@@ -55,13 +55,13 @@ export default function OpenGraphImage() {
             lineHeight: 1.45,
           }}
         >
-          Somicus bringt Angaben aus E-Mails und PDFs als prüfbaren Entwurf in die Software, die Ihr Betrieb schon nutzt.
+          Somicus ist die Schicht zwischen moderner KI und bestehender Unternehmenssoftware.
         </div>
         <div
           style={{
             marginTop: "32px",
             fontSize: "19px",
-            color: "#ffd966",
+            color: "#dccffa",
           }}
         >
           Jetzt in der Pilotphase

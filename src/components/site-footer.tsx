@@ -6,15 +6,15 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   const isDe = locale === "de";
 
   return (
-    <footer className="bg-white px-5 pt-20 pb-10 sm:px-10">
+    <footer className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-6 bg-white px-5 py-10 sm:px-10">
       <Link
         href={homePath(locale)}
         aria-label={isDe ? "Somicus Startseite" : "Somicus Home"}
         className="block"
       >
-        <SomicusLogo tone="dark" className="!h-auto w-full" />
+        <SomicusLogo tone="dark" className="h-[30px]" />
       </Link>
-      <div className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-[1rem] font-medium">
+      <div className="flex flex-wrap gap-x-8 gap-y-3 text-[1rem] font-medium">
         <Link href={legalPath(locale, "imprint")} className="py-1 hover:text-violet">
           {isDe ? "Impressum" : "Imprint"}
         </Link>

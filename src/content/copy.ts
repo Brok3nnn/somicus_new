@@ -1,87 +1,90 @@
 import type { Locale } from "@/lib/site";
 
-export interface MessageSegment {
-  text: string;
-  fieldId?: string;
-}
-
-export interface WorkflowField {
-  id: string;
+export interface DemoTask {
   label: string;
-  value: string;
+  prompt: string;
+  /** What Somicus does in the old software, one line per step. */
+  log: string[];
+  reply: string;
+  confirm?: string;
+  done?: string;
 }
 
-export interface WorkflowExample {
-  id: string;
-  tabLabel: string;
-  segments: MessageSegment[];
-  fields: WorkflowField[];
-  openField: {
-    label: string;
-    value: string;
-  };
+export interface LegacyLabels {
+  title: string;
+  menu: string[];
+  fields: { customer: string; address: string; job: string; status: string };
+  values: { customer: string; address: string; job: string; draft: string; approved: string };
+  columns: string[];
+  rows: { no: string; customer: string; open: string; date: string }[];
+  movedDate: string;
+}
+
+export interface AdapterExample {
+  trade: string;
+  title: string;
+  fields: { label: string; value: string }[];
 }
 
 export interface EngineBlock {
   name: string;
   subtitle?: string;
   job: string;
-  example: string;
 }
 
 export interface LandingCopy {
-  meta: {
-    title: string;
-    description: string;
+  meta: { title: string; description: string };
+  hero: { h1: string; text: string; button: string; link: string; pilotLine: string };
+  demo: {
+    aria: string;
+    ai: string;
+    layer: string;
+    software: string;
+    ready: string;
+    approve: string;
+    discard: string;
+    discarded: string;
+    note: string;
+    tasks: DemoTask[];
+    legacy: LegacyLabels;
   };
-  hero: {
-    h1: string;
-    text: string;
-    button: string;
-    pilotLine: string;
-    workflowLink: string;
-  };
-  mission: {
-    h2: string;
-    text: string;
-    points: { lead: string; body: string }[];
-  };
+  mission: { h2: string; text: string; points: { lead: string; body: string }[] };
   workflow: {
     h2: string;
     text: string;
-    tablistAria: string;
-    messageHeading: string;
-    draftHeading: string;
-    draftFooter: string;
-    examples: WorkflowExample[];
+    command: string;
+    layer: string;
+    note: string;
+    examples: AdapterExample[];
   };
   engine: {
     h2: string;
     text: string;
-    colBlock: string;
-    colJob: string;
-    colExample: string;
     blocks: EngineBlock[];
     note: string;
+    ui: {
+      inbox: { from: string; text: string }[];
+      facts: { label: string; value: string }[];
+      missing: string;
+      steps: string[];
+      paths: string[];
+      pathNote: string;
+      confirmTitle: string;
+      confirmText: string;
+      confirmNo: string;
+      confirmYes: string;
+    };
   };
-  security: {
-    h2: string;
-    text: string;
-    points: { lead: string; body: string }[];
-  };
+  security: { h2: string; text: string; points: { lead: string; body: string }[] };
   pilot: {
     h2: string;
     text: string;
+    photoAlt: string;
     fitHeading: string;
     fitItems: string[];
     stepsHeading: string;
     steps: { lead: string; body: string }[];
-    contact: {
-      hint: string;
-      button: string;
-      mailSubject: string;
-      mailBody: string;
-    };
+    contact: { hint: string; button: string; mailSubject: string; mailBody: string };
   };
 }
 
@@ -90,200 +93,195 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     meta: {
       title: "Somicus | Automatisierungsinfrastruktur für bestehende Unternehmenssoftware",
       description:
-        "Somicus entwickelt Automatisierung für bestehende Branchensoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
+        "Somicus entwickelt die Schicht zwischen moderner KI und bestehender Unternehmenssoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
     },
     hero: {
-      h1: "Automatisierung für bestehende Unter\u00adnehmens\u00adsoftware",
-      text: "Somicus bringt Angaben aus E-Mails und PDFs als prüfbaren Entwurf in die Software, die Ihr Betrieb schon nutzt.",
+      h1: "KI für die Software, die Sie schon haben",
+      text: "Somicus ist die Schicht zwischen moderner KI und bestehender Unternehmenssoftware. Damit KI auch dort lesen, eintragen und Abläufe starten kann, wo eine Schnittstelle fehlt.",
       button: "Pilotpartner werden",
+      link: "So funktioniert es",
       pilotLine: "Jetzt in der Pilotphase",
-      workflowLink: "Ablauf ansehen",
+    },
+    demo: {
+      aria: "Interaktive Simulation",
+      ai: "KI-Assistent",
+      layer: "Somicus",
+      software: "Ihre bestehende Software",
+      ready: "Bereit",
+      approve: "Freigeben",
+      discard: "Verwerfen",
+      discarded: "Verworfen. In der Software wurde nichts geändert.",
+      note: "Simulation zum Ausprobieren, mit erfundenen Daten. So soll Somicus arbeiten.",
+      tasks: [
+        {
+          label: "Auftrag anlegen",
+          prompt: "Lege für die Hausverwaltung Beispiel einen Serviceauftrag an. Therme ausgefallen, Musterstraße 12.",
+          log: ["Öffnet einen neuen Auftrag", "Findet den Kunden", "Trägt Adresse und Tätigkeit ein", "Speichert als Entwurf"],
+          reply: "Der Auftrag 2041 ist als Entwurf angelegt.",
+          confirm: "Auftrag 2041 freigeben?",
+          done: "Auftrag 2041 ist freigegeben.",
+        },
+        {
+          label: "Daten abfragen",
+          prompt: "Welche Aufträge sind länger als 14 Tage offen?",
+          log: ["Öffnet die Auftragsliste", "Liest die Spalte Offen seit", "Vergleicht die Werte"],
+          reply: "Drei Aufträge sind länger als 14 Tage offen: 1987, 1992 und 2003.",
+        },
+        {
+          label: "Termin ändern",
+          prompt: "Verschiebe den Auftrag 1992 auf Mittwoch, 8 Uhr.",
+          log: ["Sucht den Auftrag 1992", "Öffnet das Feld Termin", "Bereitet den neuen Termin vor"],
+          reply: "Der neue Termin ist vorbereitet.",
+          confirm: "Termin auf Mittwoch, 8 Uhr ändern?",
+          done: "Der Termin ist geändert.",
+        },
+      ],
+      legacy: {
+        title: "Auftragsverwaltung",
+        menu: ["Datei", "Bearbeiten", "Stammdaten", "Auftrag", "Hilfe"],
+        fields: { customer: "Kunde", address: "Adresse", job: "Tätigkeit", status: "Status" },
+        values: {
+          customer: "Hausverwaltung Beispiel",
+          address: "Musterstraße 12",
+          job: "Therme prüfen",
+          draft: "Entwurf",
+          approved: "Freigegeben",
+        },
+        columns: ["Nr.", "Kunde", "Offen seit", "Termin"],
+        rows: [
+          { no: "1987", customer: "Muster KG", open: "21 Tage", date: "Mo 9:00" },
+          { no: "1992", customer: "Beispiel GmbH", open: "18 Tage", date: "Di 14:00" },
+          { no: "2003", customer: "Café Muster", open: "16 Tage", date: "Do 10:00" },
+          { no: "2036", customer: "Muster Immobilien", open: "3 Tage", date: "Fr 8:00" },
+        ],
+        movedDate: "Mi 8:00",
+      },
     },
     mission: {
       h2: "Ihre Software kann bleiben",
-      text: "Viele Betriebe arbeiten seit Jahren mit Branchensoftware, die zu ihren Abläufen passt. Neue Aufträge kommen aber per E-Mail oder PDF und werden von Hand übertragen. Ein Systemwechsel ist aufwendig, und oft fehlt eine passende Schnittstelle. Genau diese Lücke wollen wir schließen.",
+      text: "Viele Betriebe arbeiten seit Jahren mit Software, die zu ihnen passt. Moderne KI kommt an diese Programme oft nicht heran, weil eine passende Schnittstelle fehlt. Ein Systemwechsel ist teuer und dauert lange. Somicus soll beides verbinden.",
       points: [
         {
-          lead: "Ihr System bleibt führend.",
+          lead: "Ihr System bleibt führend",
           body: "Somicus ergänzt die vorhandene Software und ersetzt sie nicht.",
         },
         {
-          lead: "Anbindungen lassen sich wiederverwenden.",
-          body: "Jede Software bekommt einen eigenen Adapter auf einem gemeinsamen Kern. So soll der nächste Betrieb mit derselben Software schneller starten können.",
+          lead: "Offen für verschiedene KI",
+          body: "Der Kern ist nicht an ein einzelnes KI-Modell oder ein einzelnes Programm gebunden.",
         },
         {
-          lead: "Ihr Team entscheidet.",
-          body: "Somicus bereitet Entwürfe vor. Menschen prüfen sie und geben sie frei.",
+          lead: "Ihr Team entscheidet",
+          body: "Somicus bereitet Änderungen vor. Menschen prüfen sie und geben sie frei.",
         },
       ],
     },
     workflow: {
-      h2: "Von der E-Mail zum Entwurf",
-      text: "So soll ein Auftrag künftig in Ihre Software kommen. Die Beispiele sind erfunden und zeigen den geplanten Ablauf.",
-      tablistAria: "Branchenbeispiele",
-      messageHeading: "Eingegangene Nachricht",
-      draftHeading: "Entwurf",
-      draftFooter: "Entwurf. Wartet auf Prüfung durch Ihr Team.",
+      h2: "Ein Befehl für jede Software",
+      text: "Die KI sagt, was zu tun ist. Der passende Somicus-Adapter weiß, wo es in der jeweiligen Software steht.",
+      command: "Lege einen neuen Auftrag an",
+      layer: "Somicus übersetzt",
+      note: "Die Programme und Daten sind erfunden und zeigen das geplante Prinzip.",
       examples: [
         {
-          id: "handwerk",
-          tabLabel: "Handwerk",
-          segments: [
-            { text: "Guten Tag, in der " },
-            { text: "Musterstraße 12, Stiege 2", fieldId: "ort" },
-            { text: ", ist die " },
-            { text: "Therme ausgefallen", fieldId: "arbeit" },
-            { text: ". Bitte um einen Termin von " },
-            { text: "Montag bis Mittwoch am Vormittag", fieldId: "zeitfenster" },
-            { text: ". " },
-            { text: "Hausverwaltung Beispiel", fieldId: "auftraggeber" },
-          ],
+          trade: "Handwerk",
+          title: "Service 7",
           fields: [
-            { id: "auftraggeber", label: "Auftraggeber", value: "Hausverwaltung Beispiel" },
-            { id: "ort", label: "Ort", value: "Musterstraße 12, Stiege 2" },
-            { id: "arbeit", label: "Arbeit", value: "Therme prüfen" },
-            { id: "zeitfenster", label: "Zeitfenster", value: "Montag bis Mittwoch, vormittags" },
+            { label: "Kunde", value: "Hausverwaltung Beispiel" },
+            { label: "Arbeit", value: "Therme prüfen" },
+            { label: "Termin", value: "Montag, vormittags" },
           ],
-          openField: {
-            label: "Kontakt vor Ort",
-            value: "fehlt, bitte ergänzen",
-          },
         },
         {
-          id: "transport",
-          tabLabel: "Transport",
-          segments: [
-            { text: "Bitte um Übernahme von " },
-            { text: "12 Europaletten", fieldId: "ladung" },
-            { text: ", gesamt " },
-            { text: "6.400 kg", fieldId: "gewicht" },
-            { text: ", von " },
-            { text: "Wels nach Passau", fieldId: "strecke" },
-            { text: ". Ladung am " },
-            { text: "Donnerstag um 7:30 Uhr", fieldId: "ladetermin" },
-            { text: "." },
-          ],
+          trade: "Transport",
+          title: "DISPO",
           fields: [
-            { id: "strecke", label: "Strecke", value: "Wels nach Passau" },
-            { id: "ladung", label: "Ladung", value: "12 Europaletten" },
-            { id: "gewicht", label: "Gewicht", value: "6.400 kg" },
-            { id: "ladetermin", label: "Ladetermin", value: "Donnerstag, 7:30 Uhr" },
+            { label: "STRECKE", value: "WELS - PASSAU" },
+            { label: "LADUNG", value: "12 EUROPALETTEN" },
+            { label: "GEWICHT", value: "6.400 KG" },
           ],
-          openField: {
-            label: "Ladereferenz",
-            value: "fehlt, bitte ergänzen",
-          },
         },
         {
-          id: "entsorgung",
-          tabLabel: "Entsorgung",
-          segments: [
-            { text: "Wir brauchen am " },
-            { text: "Freitag", fieldId: "lieferung" },
-            { text: " eine " },
-            { text: "Mulde mit 7 m³", fieldId: "behaelter" },
-            { text: " für " },
-            { text: "reinen Bauschutt", fieldId: "material" },
-            { text: " auf der Baustelle " },
-            { text: "Beispielgasse 4", fieldId: "ort" },
-            { text: "." },
-          ],
+          trade: "Tischlerei",
+          title: "Werkstatt Plus",
           fields: [
-            { id: "behaelter", label: "Behälter", value: "Mulde, 7 m³" },
-            { id: "material", label: "Material", value: "reiner Bauschutt" },
-            { id: "ort", label: "Ort", value: "Beispielgasse 4" },
-            { id: "lieferung", label: "Lieferung", value: "Freitag" },
+            { label: "Angebot", value: "A-100" },
+            { label: "Positionen", value: "4 Türen" },
+            { label: "Ausführung", value: "Eiche, geölt" },
           ],
-          openField: {
-            label: "Abholtermin",
-            value: "fehlt, bitte ergänzen",
-          },
-        },
-        {
-          id: "tischlerei",
-          tabLabel: "Tischlerei",
-          segments: [
-            { text: "Wir nehmen Ihr " },
-            { text: "Angebot A-100", fieldId: "angebot" },
-            { text: " an. Bitte alle " },
-            { text: "vier Türen", fieldId: "positionen" },
-            { text: " in " },
-            { text: "Eiche geölt", fieldId: "ausfuehrung" },
-            { text: ". Das Aufmaß machen wir gerne " },
-            { text: "nächste Woche", fieldId: "aufmass" },
-            { text: "." },
-          ],
-          fields: [
-            { id: "angebot", label: "Angebot", value: "A-100" },
-            { id: "positionen", label: "Positionen", value: "4 Türen" },
-            { id: "ausfuehrung", label: "Ausführung", value: "Eiche, geölt" },
-            { id: "aufmass", label: "Aufmaß", value: "nächste Woche" },
-          ],
-          openField: {
-            label: "Liefertermin",
-            value: "fehlt, bitte ergänzen",
-          },
         },
       ],
     },
     engine: {
       h2: "Fünf Bausteine auf einem gemeinsamen Kern",
-      text: "Jeder Baustein hat eine klare Aufgabe. Das Beispiel zeigt, was mit der Anfrage der Hausverwaltung passieren soll.",
-      colBlock: "Baustein",
-      colJob: "Aufgabe",
-      colExample: "Im Beispiel",
+      text: "So wird aus einer Aufgabe eine geprüfte Eingabe in Ihrer Software.",
       blocks: [
         {
           name: "Eingang",
           subtitle: "Input Layer",
-          job: "Nimmt E-Mails und Dokumente aus Quellen an, die Sie freigeben.",
-          example: "Die Anfrage zur Therme kommt an.",
+          job: "Nimmt Aufgaben von KI-Assistenten, aus E-Mails, Dokumenten und anderen Systemen an.",
         },
         {
           name: "Verständnis",
           subtitle: "Intelligence Layer",
-          job: "Liest die Angaben aus und berücksichtigt die Regeln Ihres Betriebs.",
-          example: "Adresse und Zeitfenster sind erkannt. Der Kontakt vor Ort fehlt.",
+          job: "Versteht die Aufgabe und berücksichtigt die Regeln Ihres Betriebs.",
         },
         {
           name: "Ablauf",
           subtitle: "Workflow Engine",
-          job: "Legt die nächsten Arbeitsschritte fest.",
-          example: "Ein Serviceauftrag soll als Entwurf angelegt werden.",
+          job: "Legt fest, welche Schritte in welcher Reihenfolge nötig sind.",
         },
         {
           name: "Ausführung",
           subtitle: "Execution Layer",
-          job: "Überträgt die Daten über eine Schnittstelle, einen Import oder die Bedienoberfläche.",
-          example: "Der Entwurf wird in der vorhandenen Software angelegt.",
+          job: "Arbeitet in Ihrer Software, über eine Schnittstelle, einen Import oder die Bedienoberfläche.",
         },
         {
           name: "Kontrolle",
           subtitle: "Control Layer",
-          job: "Zeigt Quelle, Entwurf und offene Fragen. Ihr Team gibt frei.",
-          example: "Das Büro ergänzt den Kontakt und prüft den Auftrag.",
+          job: "Zeigt, was sich ändern soll, und hält offene Fragen fest. Ihr Team gibt frei.",
         },
       ],
       note: "Wenn es eine geeignete Schnittstelle gibt, nutzen wir sie. Wenn nicht, prüfen wir den Weg über die Bedienoberfläche.",
+      ui: {
+        inbox: [
+          { from: "KI-Assistent", text: "Lege einen Serviceauftrag an" },
+          { from: "E-Mail", text: "Therme ausgefallen, Musterstraße 12" },
+          { from: "Dokument", text: "Bestellung.pdf" },
+          { from: "Anderes System", text: "Neuer Kunde wurde erfasst" },
+        ],
+        facts: [
+          { label: "Aufgabe", value: "Serviceauftrag anlegen" },
+          { label: "Kunde", value: "Hausverwaltung Beispiel" },
+          { label: "Regel", value: "Heizungsausfall zuerst" },
+        ],
+        missing: "Kontakt vor Ort fehlt",
+        steps: ["Kunde suchen", "Auftrag öffnen", "Felder ausfüllen", "Als Entwurf speichern"],
+        paths: ["Schnittstelle", "Import", "Oberfläche"],
+        pathNote: "Nutzt den stabilsten verfügbaren Weg",
+        confirmTitle: "Auftrag 2041 freigeben?",
+        confirmText: "Somicus möchte einen neuen Serviceauftrag in Ihrer Software anlegen.",
+        confirmNo: "Verwerfen",
+        confirmYes: "Freigeben",
+      },
     },
     security: {
       h2: "Kontrolle ist Teil des Produkts",
       text: "Diese Grundsätze gelten für unsere Entwicklung und für jeden Pilot.",
       points: [
         {
-          lead: "Zuerst Testdaten.",
+          lead: "Zuerst Testdaten",
           body: "Ein Pilot beginnt mit erfundenen oder ausdrücklich freigegebenen Daten. Echte Daten brauchen eine eigene Freigabe.",
         },
         {
-          lead: "Begrenzter Zugriff.",
+          lead: "Begrenzter Zugriff",
           body: "Somicus soll nur die Quellen und Programme nutzen, die wir mit Ihnen vereinbaren.",
         },
         {
-          lead: "Entwurf vor Buchung.",
-          body: "Ihr Team prüft jeden Entwurf, bevor daraus ein Auftrag wird.",
+          lead: "Entwurf vor Buchung",
+          body: "Ihr Team prüft jede Änderung, bevor sie gültig wird.",
         },
         {
-          lead: "Klare Datenwege.",
+          lead: "Klare Datenwege",
           body: "Vor dem Start halten wir schriftlich fest, welche Daten verarbeitet werden, wo das passiert und welche Anbieter beteiligt sind.",
         },
       ],
@@ -291,28 +289,29 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     pilot: {
       h2: "Wir suchen unsere ersten Pilotpartner",
       text: "Somicus ist in Entwicklung. Wir möchten mit kleinen Betrieben in Österreich an einem echten Ablauf arbeiten und herausfinden, was im Alltag wirklich hilft.",
+      photoAlt: "Mitarbeiter am Schreibtisch in einem kleinen Betrieb mit Lagerregal",
       fitHeading: "Das passt gut, wenn Sie",
       fitItems: [
-        "regelmäßig Angaben aus E-Mails oder PDFs abtippen",
         "mit einer Branchensoftware unter Windows arbeiten",
+        "KI nutzen möchten, ohne das System zu wechseln",
         "eine Person haben, die uns den Ablauf zeigen kann",
       ],
-      stepsHeading: "So läuft es ab:",
+      stepsHeading: "So läuft es ab",
       steps: [
         {
-          lead: "Kennenlernen.",
+          lead: "Kennenlernen",
           body: "In etwa 20 Minuten sprechen wir über Ihre Software und den Ablauf.",
         },
         {
-          lead: "Ablauf ansehen.",
+          lead: "Ablauf ansehen",
           body: "Wir gehen typische Fälle gemeinsam mit Testdaten durch.",
         },
         {
-          lead: "Technik prüfen.",
+          lead: "Technik prüfen",
           body: "Wir testen, ob eine Anbindung möglich ist, und sagen Ihnen das Ergebnis offen.",
         },
         {
-          lead: "Begleitet testen.",
+          lead: "Begleitet testen",
           body: "Wenn es passt, testen wir einen Ablauf gemeinsam in einer Testumgebung.",
         },
       ],
@@ -329,195 +328,187 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     meta: {
       title: "Somicus | Automation infrastructure for existing business software",
       description:
-        "Somicus is building automation for existing industry software, without a system change. Now in the pilot phase.",
+        "Somicus is building the layer between modern AI and existing business software, without a system change. Now in the pilot phase.",
     },
     hero: {
-      h1: "Automation for existing business software",
-      text: "Somicus turns details from emails and PDFs into drafts that you can check, in the software your business already uses.",
+      h1: "AI for the software you already have",
+      text: "Somicus is the layer between modern AI and existing business software. It is built so that AI can read, enter data and start workflows, even where an interface is missing.",
       button: "Become a pilot partner",
+      link: "How it works",
       pilotLine: "Now in the pilot phase",
-      workflowLink: "See the workflow",
+    },
+    demo: {
+      aria: "Interactive simulation",
+      ai: "AI assistant",
+      layer: "Somicus",
+      software: "Your existing software",
+      ready: "Ready",
+      approve: "Approve",
+      discard: "Discard",
+      discarded: "Discarded. Nothing was changed in the software.",
+      note: "A simulation to try out, with fictional data. This is how Somicus should work.",
+      tasks: [
+        {
+          label: "Create an order",
+          prompt: "Create a service order for Beispiel Property Management. The boiler at Musterstraße 12 has stopped working.",
+          log: ["Opens a new order", "Finds the client", "Enters the address and job", "Saves it as a draft"],
+          reply: "Order 2041 is saved as a draft.",
+          confirm: "Approve order 2041?",
+          done: "Order 2041 is approved.",
+        },
+        {
+          label: "Look up data",
+          prompt: "Which orders have been open for more than 14 days?",
+          log: ["Opens the order list", "Reads the column Open for", "Compares the values"],
+          reply: "Three orders have been open for more than 14 days: 1987, 1992 and 2003.",
+        },
+        {
+          label: "Change a date",
+          prompt: "Move order 1992 to Wednesday, 8:00.",
+          log: ["Searches for order 1992", "Opens the date field", "Prepares the new date"],
+          reply: "The new date is prepared.",
+          confirm: "Change the date to Wednesday, 8:00?",
+          done: "The date is changed.",
+        },
+      ],
+      legacy: {
+        title: "Order management",
+        menu: ["File", "Edit", "Records", "Order", "Help"],
+        fields: { customer: "Client", address: "Address", job: "Job", status: "Status" },
+        values: {
+          customer: "Beispiel Property Mgmt",
+          address: "Musterstraße 12",
+          job: "Check boiler",
+          draft: "Draft",
+          approved: "Approved",
+        },
+        columns: ["No.", "Client", "Open for", "Date"],
+        rows: [
+          { no: "1987", customer: "Muster KG", open: "21 days", date: "Mon 9:00" },
+          { no: "1992", customer: "Beispiel GmbH", open: "18 days", date: "Tue 14:00" },
+          { no: "2003", customer: "Café Muster", open: "16 days", date: "Thu 10:00" },
+          { no: "2036", customer: "Muster Immobilien", open: "3 days", date: "Fri 8:00" },
+        ],
+        movedDate: "Wed 8:00",
+      },
     },
     mission: {
       h2: "Keep the software you have",
-      text: "Many businesses have used the same industry software for years because it fits their work. But new orders arrive by email or PDF, and someone types them in by hand. Changing the system takes a lot of effort, and a suitable interface is often missing. We want to close this gap.",
+      text: "Many businesses have used the same software for years because it fits them. Modern AI often cannot reach these programs, because a suitable interface is missing. A system change is expensive and takes a long time. Somicus should connect the two.",
       points: [
         {
-          lead: "Your system stays in charge.",
+          lead: "Your system stays in charge",
           body: "Somicus adds to your current software and does not replace it.",
         },
         {
-          lead: "Connections can be reused.",
-          body: "Each software gets its own adapter on a shared core. The next business with the same software should be able to start faster.",
+          lead: "Open to different AI",
+          body: "The core is not tied to a single AI model or a single program.",
         },
         {
-          lead: "Your team decides.",
-          body: "Somicus prepares drafts. People check and approve them.",
+          lead: "Your team decides",
+          body: "Somicus prepares changes. People check and approve them.",
         },
       ],
     },
     workflow: {
-      h2: "From email to draft",
-      text: "This is how an order should reach your software in the future. The examples are fictional and show the planned workflow.",
-      tablistAria: "Industry examples",
-      messageHeading: "Incoming message",
-      draftHeading: "Draft",
-      draftFooter: "Draft. Waiting for your team to check it.",
+      h2: "One command for any software",
+      text: "The AI says what to do. The right Somicus adapter knows where to find it in each software.",
+      command: "Create a new order",
+      layer: "Somicus translates",
+      note: "The programs and data are fictional and show the planned principle.",
       examples: [
         {
-          id: "trades",
-          tabLabel: "Trades",
-          segments: [
-            { text: "Hello, the " },
-            { text: "boiler", fieldId: "job" },
-            { text: " at " },
-            { text: "Musterstraße 12, staircase 2", fieldId: "location" },
-            { text: ", has stopped working. Please send someone on " },
-            { text: "a morning from Monday to Wednesday", fieldId: "time" },
-            { text: ". " },
-            { text: "Beispiel Property Management", fieldId: "client" },
-          ],
+          trade: "Trades",
+          title: "Service 7",
           fields: [
-            { id: "client", label: "Client", value: "Beispiel Property Management" },
-            { id: "location", label: "Location", value: "Musterstraße 12, staircase 2" },
-            { id: "job", label: "Job", value: "Check boiler" },
-            { id: "time", label: "Time", value: "Monday to Wednesday, morning" },
+            { label: "Client", value: "Beispiel Property Mgmt" },
+            { label: "Job", value: "Check boiler" },
+            { label: "Date", value: "Monday morning" },
           ],
-          openField: {
-            label: "On-site contact",
-            value: "missing, please add",
-          },
         },
         {
-          id: "transport",
-          tabLabel: "Transport",
-          segments: [
-            { text: "Please collect " },
-            { text: "12 Euro pallets", fieldId: "cargo" },
-            { text: ", " },
-            { text: "6,400 kg", fieldId: "weight" },
-            { text: " in total, from " },
-            { text: "Wels and deliver them to Passau", fieldId: "route" },
-            { text: ". Loading is on " },
-            { text: "Thursday at 7:30", fieldId: "loading" },
-            { text: "." },
-          ],
+          trade: "Transport",
+          title: "DISPO",
           fields: [
-            { id: "route", label: "Route", value: "Wels to Passau" },
-            { id: "cargo", label: "Cargo", value: "12 Euro pallets" },
-            { id: "weight", label: "Weight", value: "6,400 kg" },
-            { id: "loading", label: "Loading", value: "Thursday, 7:30" },
+            { label: "ROUTE", value: "WELS - PASSAU" },
+            { label: "CARGO", value: "12 EURO PALLETS" },
+            { label: "WEIGHT", value: "6,400 KG" },
           ],
-          openField: {
-            label: "Loading reference",
-            value: "missing, please add",
-          },
         },
         {
-          id: "waste",
-          tabLabel: "Waste",
-          segments: [
-            { text: "We need a " },
-            { text: "7 m³ skip", fieldId: "container" },
-            { text: " for " },
-            { text: "clean rubble", fieldId: "material" },
-            { text: " on " },
-            { text: "Friday", fieldId: "delivery" },
-            { text: " at the site at " },
-            { text: "Beispielgasse 4", fieldId: "location" },
-            { text: "." },
-          ],
+          trade: "Joinery",
+          title: "Workshop Plus",
           fields: [
-            { id: "container", label: "Container", value: "Skip, 7 m³" },
-            { id: "material", label: "Material", value: "Clean rubble" },
-            { id: "location", label: "Location", value: "Beispielgasse 4" },
-            { id: "delivery", label: "Delivery", value: "Friday" },
+            { label: "Quote", value: "A-100" },
+            { label: "Items", value: "4 doors" },
+            { label: "Finish", value: "Oiled oak" },
           ],
-          openField: {
-            label: "Collection date",
-            value: "missing, please add",
-          },
-        },
-        {
-          id: "joinery",
-          tabLabel: "Joinery",
-          segments: [
-            { text: "We accept your " },
-            { text: "quote A-100", fieldId: "quote" },
-            { text: ". Please make all " },
-            { text: "four doors", fieldId: "items" },
-            { text: " in " },
-            { text: "oiled oak", fieldId: "finish" },
-            { text: ". You can take the measurements " },
-            { text: "next week", fieldId: "measurement" },
-            { text: "." },
-          ],
-          fields: [
-            { id: "quote", label: "Quote", value: "A-100" },
-            { id: "items", label: "Items", value: "4 doors" },
-            { id: "finish", label: "Finish", value: "Oiled oak" },
-            { id: "measurement", label: "Measurement", value: "Next week" },
-          ],
-          openField: {
-            label: "Delivery date",
-            value: "missing, please add",
-          },
         },
       ],
     },
     engine: {
       h2: "Five building blocks on one shared core",
-      text: "Each building block has one clear job. The example shows what should happen to the request from the property manager.",
-      colBlock: "Building block",
-      colJob: "Job",
-      colExample: "In the example",
+      text: "This is how a task becomes a checked entry in your software.",
       blocks: [
         {
           name: "Input Layer",
-          job: "Receives emails and documents from sources that you approve.",
-          example: "The boiler request arrives.",
+          job: "Receives tasks from AI assistants, emails, documents and other systems.",
         },
         {
           name: "Intelligence Layer",
-          job: "Reads the details and follows the rules of your business.",
-          example: "The address and time are clear. The on-site contact is missing.",
+          job: "Understands the task and follows the rules of your business.",
         },
-        {
-          name: "Workflow Engine",
-          job: "Decides which steps come next.",
-          example: "A service order should be created as a draft.",
-        },
+        { name: "Workflow Engine", job: "Decides which steps are needed, and in which order." },
         {
           name: "Execution Layer",
-          job: "Transfers the data through an interface, an import or the user interface.",
-          example: "The draft is created in the existing software.",
+          job: "Works in your software through an interface, an import or the user interface.",
         },
         {
           name: "Control Layer",
-          job: "Shows the source, the draft and open questions. Your team approves.",
-          example: "The office adds the contact and checks the order.",
+          job: "Shows what should change and records open questions. Your team approves.",
         },
       ],
       note: "If a suitable interface exists, we use it. If not, we check whether we can work through the user interface.",
+      ui: {
+        inbox: [
+          { from: "AI assistant", text: "Create a service order" },
+          { from: "Email", text: "Boiler not working, Musterstraße 12" },
+          { from: "Document", text: "Order.pdf" },
+          { from: "Other system", text: "A new client was added" },
+        ],
+        facts: [
+          { label: "Task", value: "Create service order" },
+          { label: "Client", value: "Beispiel Property Mgmt" },
+          { label: "Rule", value: "Heating failures first" },
+        ],
+        missing: "On-site contact is missing",
+        steps: ["Find the client", "Open an order", "Fill in the fields", "Save as a draft"],
+        paths: ["Interface", "Import", "Screen"],
+        pathNote: "Uses the most stable path available",
+        confirmTitle: "Approve order 2041?",
+        confirmText: "Somicus would like to create a new service order in your software.",
+        confirmNo: "Discard",
+        confirmYes: "Approve",
+      },
     },
     security: {
       h2: "Control is part of the product",
       text: "These principles guide our development and every pilot.",
       points: [
         {
-          lead: "Test data first.",
+          lead: "Test data first",
           body: "A pilot starts with fictional data or data that you have clearly approved. Real data needs a separate approval.",
         },
         {
-          lead: "Limited access.",
+          lead: "Limited access",
           body: "Somicus should only use the sources and programs that we agree on with you.",
         },
         {
-          lead: "Draft before booking.",
-          body: "Your team checks each draft before it becomes an order.",
+          lead: "Draft before booking",
+          body: "Your team checks each change before it becomes valid.",
         },
         {
-          lead: "Clear data paths.",
+          lead: "Clear data paths",
           body: "Before we start, we put in writing which data is processed, where this happens and which providers are involved.",
         },
       ],
@@ -525,37 +516,32 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     pilot: {
       h2: "We are looking for our first pilot partners",
       text: "Somicus is in development. We want to work with small businesses in Austria on a real workflow and find out what helps in daily work.",
+      photoAlt: "Employee at a desk in a small business with storage shelves",
       fitHeading: "It is a good fit if you",
       fitItems: [
-        "often type details from emails or PDFs into your software",
         "use industry software on Windows",
+        "want to use AI without a system change",
         "have someone who can show us the workflow",
       ],
-      stepsHeading: "How it works:",
+      stepsHeading: "How it works",
       steps: [
+        { lead: "First call", body: "We talk about your software and workflow for about 20 minutes." },
+        { lead: "Review the workflow", body: "We go through typical cases together with test data." },
         {
-          lead: "First call.",
-          body: "We talk about your software and workflow for about 20 minutes.",
-        },
-        {
-          lead: "Review the workflow.",
-          body: "We go through typical cases together with test data.",
-        },
-        {
-          lead: "Technical check.",
+          lead: "Technical check",
           body: "We test whether a connection is possible and tell you the result openly.",
         },
         {
-          lead: "Supervised test.",
+          lead: "Supervised test",
           body: "If it fits, we test one workflow together in a test environment.",
         },
       ],
       contact: {
-        hint: "Send us a short note with the software you use and which recurring task takes up your time.",
+        hint: "Tell us briefly which software you use and which task takes up your time.",
         button: "Request a call",
-        mailSubject: "Somicus Pilot Inquiry",
+        mailSubject: "Somicus pilot request",
         mailBody:
-          "Hello,\n\nWe are interested in a pilot with Somicus.\n\nCompany:\nSoftware (optional):\nWorkflow / Task:\n",
+          "Hello,\n\nwe are interested in a pilot with Somicus.\n\nCompany:\nSoftware (optional):\nTask / workflow:\n",
       },
     },
   },

@@ -15,7 +15,7 @@ export function SomicusLogo({
   tone?: "light" | "dark";
 }) {
   const bracketColor = tone === "light" ? "#ffd966" : "#6e3fd8";
-  const textColor = tone === "light" ? "#ffffff" : "#21153f";
+  const textColor = tone === "light" ? "#ffffff" : "#1d1d1f";
 
   return (
     <svg

@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --color-ink: #21153f;
-  --color-body: #3b2f57;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-ink: #1d1d1f;
+  --color-body: #515154;
+  --color-fog: #f5f5f7;
   --color-violet: #6e3fd8;
-  --color-mid: #c4adf7;
+  --color-mid: #dccffa;
   --color-lilac: #eee9fc;
-  --color-yellow: #ffd966;
 }
 
 :root {
@@ -18,6 +18,7 @@
 html {
   background-color: #ffffff;
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
 }
@@ -28,47 +29,37 @@ body {
   color: var(--color-body);
   font-size: 1.125rem;
   line-height: 1.5;
+  letter-spacing: -0.011em;
   overflow-x: clip;
 }
 
 :where(a, button, [tabindex]):focus-visible {
   outline: 3px solid var(--color-violet);
-  outline-offset: 4px;
-}
-
-.on-dark :where(a, button):focus-visible {
-  outline-color: var(--color-yellow);
+  outline-offset: 3px;
 }
 
 .section-anchor {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 3.5rem;
 }
 
 .display {
   color: var(--color-ink);
-  font-size: clamp(2.25rem, 1.2rem + 3.9vw, 4.75rem);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  word-spacing: 0.06em;
+  font-size: clamp(2.125rem, 1.35rem + 3vw, 4rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
   text-wrap: balance;
-  overflow-wrap: break-word;
-}
-
-/* Hero scene: the photo stays, the text scrolls over it. JS only sets --p and --s. */
-.scene-photo {
-  transform: scale(calc(1 + var(--p, 0) * 0.28));
-  transform-origin: 54% 74%;
-}
-
-.scene-veil {
-  background: #5f31cb;
-  opacity: calc(var(--p, 1) * 0.88);
 }
 
 .word {
   white-space: nowrap;
-  opacity: clamp(0.18, calc(var(--s, 1) * var(--n) - var(--i)), 1);
+  opacity: clamp(0.16, calc(var(--s, 1) * var(--n) - var(--i)), 1);
+}
+
+/* The simulation grows into place while scrolling */
+.stage {
+  transform: scale(calc(0.94 + var(--p, 1) * 0.06));
+  transform-origin: 50% 0;
 }
 
 /* Reveal on scroll. Content is complete without JS. */
@@ -80,84 +71,47 @@ body {
 
 [data-seen="false"] .rise {
   opacity: 0;
-  transform: translateY(40px);
+  transform: translateY(32px);
 }
 
-.piece {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 800ms var(--ease) var(--d, 0ms);
+/* A value written into a field of the old software */
+.typed {
+  display: inline-block;
+  transition: clip-path 520ms linear;
+  clip-path: inset(0 0 0 0);
 }
 
-[data-seen="false"] .piece {
-  transform: var(--from, translateY(-40px));
+.typed[data-on="false"] {
+  clip-path: inset(0 100% 0 0);
+  transition: none;
 }
 
-.trace {
-  stroke-dasharray: 1;
-  transition: stroke-dashoffset 1100ms var(--ease) var(--d, 0ms);
+.pop {
+  animation: pop 420ms var(--ease) both;
 }
 
-[data-seen="false"] .trace {
-  stroke-dashoffset: 1;
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
 }
 
-/* Building blocks stack on top of each other where a whole card fits on screen */
 @media (min-height: 700px) {
   .stack-card {
     position: sticky;
-    top: calc(84px + var(--k) * 14px);
+    top: calc(72px + var(--k) * 12px);
   }
-}
-
-/* Workflow: phrases are marked, then the matching values arrive */
-.wf-mark {
-  background-image: linear-gradient(var(--color-yellow), var(--color-yellow));
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  padding: 0.1em 0.2em;
-  margin: 0 -0.08em;
-  transition: background-size 420ms var(--ease) var(--d, 0ms);
-}
-
-.wf-mark[data-on="false"] {
-  background-size: 0% 100%;
-}
-
-.wf-value {
-  transition:
-    opacity 360ms var(--ease) var(--d, 0ms),
-    transform 360ms var(--ease) var(--d, 0ms);
-}
-
-.wf-value[data-on="false"] {
-  opacity: 0;
-  transform: translateX(-28px);
 }
 
 @media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
-  .wf-scene {
-    height: 330vh;
+  .pin-scene {
+    height: 260vh;
   }
-  .wf-stage {
+  .pin-stage {
     position: sticky;
     top: 0;
-    height: 100vh;
-  }
-  .wf-sheet {
-    transform: translateX(calc((1 - var(--a, 1)) * 52%)) rotate(calc(var(--a, 1) * -1.6deg));
-  }
-  .wf-draft {
-    opacity: var(--a, 1);
-    transform: translateX(calc((1 - var(--a, 1)) * 60px));
-  }
-  .wf-corner {
-    transform: translate(
-      calc((1 - var(--a, 1)) * var(--dx) * 70px),
-      calc((1 - var(--a, 1)) * var(--dy) * 70px)
-    );
+    min-height: 100vh;
   }
 }
 
@@ -165,19 +119,14 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .scene-photo {
-    transform: none;
-  }
+  .stage,
   .rise,
-  .piece,
-  .trace,
   .word,
-  .wf-mark,
-  .wf-value {
+  .typed,
+  .pop {
+    animation: none !important;
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
-    stroke-dashoffset: 0 !important;
-    background-size: 100% 100% !important;
   }
 }

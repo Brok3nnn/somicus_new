@@ -154,23 +154,23 @@ export function SiteHeader({
   );
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 bg-white text-ink">
+    <header className="fixed inset-x-0 top-0 z-40 bg-white/85 text-ink backdrop-blur-xl">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-yellow focus:px-4 focus:py-2 focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-mid focus:px-4 focus:py-2 focus:font-semibold"
       >
         {labels.skipToContent}
       </a>
 
-      <div className="flex h-[72px] items-center justify-between gap-6 px-5 sm:px-10">
+      <div className="mx-auto flex h-14 max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-10">
         <a href={sectionHref("top")} aria-label={labels.homeAria} className="shrink-0 py-1">
-          <SomicusLogo tone="dark" className="h-[26px]" />
+          <SomicusLogo tone="dark" className="h-[23px]" />
         </a>
 
         <div className="flex items-center gap-3">
           <nav
             aria-label={labels.navAria}
-            className="hidden items-center gap-1 text-[1rem] font-medium lg:flex"
+            className="hidden items-center gap-1 text-[0.9375rem] font-medium lg:flex"
           >
             {items.map((item) => {
               const isActive = mode === "landing" && activeSection === item.id;
@@ -180,11 +180,11 @@ export function SiteHeader({
                   href={sectionHref(item.id)}
                   aria-current={isActive ? "location" : undefined}
                   className={clsx(
-                    "flex min-h-[46px] items-center rounded-lg px-4 transition-colors duration-150",
+                    "flex min-h-[38px] items-center rounded-full px-4 transition-colors duration-150",
                     item.id === "pilot"
-                      ? "order-1 ml-3 bg-violet font-semibold text-white hover:bg-ink"
+                      ? "order-1 ml-3 bg-violet font-semibold text-white hover:bg-[#5c31bd]"
                       : isActive
-                        ? "bg-lilac"
+                        ? "text-violet"
                         : "hover:text-violet",
                   )}
                 >
@@ -205,7 +205,7 @@ export function SiteHeader({
             aria-controls="mobile-menu"
             aria-label={mobileOpen ? labels.menuClose : labels.menuOpen}
             onClick={() => setMobileOpen((open) => !open)}
-            className="grid h-12 w-12 place-items-center rounded-lg bg-lilac lg:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full bg-fog lg:hidden"
           >
             {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>

@@ -1,166 +1,122 @@
-import { type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { clsx } from "clsx";
 import type { LandingCopy } from "@/content/copy";
 import { Seen } from "@/components/seen";
 
-const v = (vars: Record<string, string>) => vars as CSSProperties;
-const CORNER = "M0 44V18A18 18 0 0 1 18 0H44";
+const delay = (i: number) => ({ "--d": `${200 + i * 130}ms` }) as CSSProperties;
+const panel = "rounded-[22px] bg-white text-ink shadow-[0_18px_40px_rgba(30,15,80,0.12)]";
 
-function Brackets({ x, y, w, h, stroke }: { x: number; y: number; w: number; h: number; stroke: string }) {
-  const corners = [
-    [x, y, 0, "translate(-26px,-26px)"],
-    [x + w, y, 90, "translate(26px,-26px)"],
-    [x + w, y + h, 180, "translate(26px,26px)"],
-    [x, y + h, 270, "translate(-26px,26px)"],
-  ] as const;
-  return corners.map(([cx, cy, r, from]) => (
-    <g key={r} className="piece" style={v({ "--from": from, "--d": "250ms" })}>
-      <path
-        d={CORNER}
-        transform={`translate(${cx} ${cy}) rotate(${r})`}
-        fill="none"
-        stroke={stroke}
-        strokeWidth="13"
-        strokeLinecap="round"
-      />
-    </g>
-  ));
+function Check() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-6 w-6 shrink-0 rounded-full bg-violet">
+      <path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
-/** One plain geometric picture per building block. */
-const PICTURES: ReactNode[] = [
-  <g key="in">
-    {[0, 1, 2].map((i) => (
-      <g key={i} className="piece" style={v({ "--from": "translateY(-150px)", "--d": `${i * 130}ms` })}>
-        <rect x={70 + i * 62} y={50 + i * 50} width="216" height="150" fill={["#c4adf7", "#6e3fd8", "#ffffff"][i]} />
-        <path
-          d={`M${70 + i * 62} ${50 + i * 50}l108 82l108 -82`}
-          fill="none"
-          stroke="#21153f"
-          strokeWidth="9"
-          strokeLinejoin="round"
-        />
-      </g>
-    ))}
-  </g>,
-  <g key="read">
-    {[60, 112, 216, 268].map((y, i) => (
-      <rect key={y} x="60" y={y} width={[340, 270, 310, 190][i]} height="24" fill="#21153f" opacity=".32" />
-    ))}
-    <g className="piece" style={v({ "--from": "scaleX(.2)" })}>
-      <rect x="96" y="158" width="228" height="38" fill="#ffd966" />
-    </g>
-    <Brackets x={74} y={136} w={272} h={82} stroke="#21153f" />
-  </g>,
-  <g key="flow">
-    <path
-      className="trace"
-      pathLength={1}
-      d="M90 270H190V180H290V90H390"
-      fill="none"
-      stroke="#c4adf7"
-      strokeWidth="13"
-    />
-    <g className="piece" style={v({ "--from": "scale(0)" })}><circle cx="90" cy="270" r="44" fill="#ffffff" /></g>
-    <g className="piece" style={v({ "--from": "scale(0)", "--d": "300ms" })}><rect x="196" y="136" width="88" height="88" fill="#ffd966" /></g>
-    <g className="piece" style={v({ "--from": "scale(0)", "--d": "600ms" })}><path d="M390 34l54 100h-108z" fill="#ffffff" /></g>
-  </g>,
-  <g key="run">
-    <rect x="50" y="40" width="380" height="270" fill="#ffffff" />
-    <rect x="50" y="40" width="380" height="44" fill="#6e3fd8" />
-    {[112, 162, 212].map((y, i) => (
-      <g key={y}>
-        <rect x="78" y={y} width="324" height="34" fill="#eee9fc" />
-        <g className="piece" style={v({ "--from": "translateX(-70px) scaleX(.1)", "--d": `${i * 200}ms` })}>
-          <rect x="78" y={y} width={[230, 170, 280][i]} height="34" fill="#c4adf7" />
-        </g>
-      </g>
-    ))}
-    <g className="piece" style={v({ "--from": "translate(90px,60px)", "--d": "350ms" })}>
-      <path d="M326 236l0 96l24 -22l18 38l22 -10l-18 -37h34z" fill="#ffd966" stroke="#21153f" strokeWidth="8" strokeLinejoin="round" />
-    </g>
-  </g>,
-  <g key="check">
-    <path
-      className="trace"
-      pathLength={1}
-      d="M150 186L216 250L340 112"
-      fill="none"
-      stroke="#6e3fd8"
-      strokeWidth="38"
-      style={v({ "--d": "350ms" })}
-    />
-    <Brackets x={82} y={42} w={316} h={272} stroke="#21153f" />
-  </g>,
-];
-
-const TONES = [
-  "bg-lilac text-ink",
-  "bg-mid text-ink",
-  "bg-violet text-white",
-  "bg-ink text-white",
-  "bg-yellow text-ink",
-];
-
-export function EngineSection({ copy }: { copy: LandingCopy["engine"] }) {
-  return (
-    <section
-      id="engine"
-      aria-labelledby="engine-heading"
-      className="section-anchor bg-white px-5 pt-28 pb-28 sm:px-10 sm:pt-40 sm:pb-36"
-    >
-      <Seen className="grid gap-8 lg:grid-cols-12">
-        <h2 id="engine-heading" className="display rise lg:col-span-8">
-          {copy.h2}
-        </h2>
-        <p className="rise max-w-[30em] text-[1.25rem] lg:col-span-4 lg:self-end" style={v({ "--d": "120ms" })}>
-          {copy.text}
-        </p>
-      </Seen>
-
-      <div className="mt-14 sm:mt-20">
-        {copy.blocks.map((block, i) => (
-          <div
-            key={block.name}
-            className="stack-card mb-6 last:mb-0"
-            style={v({ "--k": String(i) })}
-          >
-            <Seen
-              className={clsx(
-                "grid min-h-[min(68svh,600px)] items-center gap-8 overflow-clip rounded-2xl p-7 sm:p-12 lg:grid-cols-2 lg:gap-16",
-                TONES[i],
-              )}
-            >
-              <div className="flex h-full flex-col justify-between gap-8">
-                <div>
-                  <h3 className="text-[clamp(2.25rem,1.4rem+3.6vw,4.75rem)] leading-none font-bold tracking-[-0.04em]">
-                    {block.name}
-                  </h3>
-                  {block.subtitle ? (
-                    <p className="mt-3 text-[1.0625rem] font-medium">{block.subtitle}</p>
-                  ) : null}
-                </div>
-                <div className="grid gap-5 text-[1.1875rem] leading-[1.42] sm:grid-cols-2 sm:gap-8">
-                  <p>{block.job}</p>
-                  <p>
-                    <strong className="block font-semibold">{copy.colExample}</strong>
-                    {block.example}
-                  </p>
-                </div>
-              </div>
-              <svg
-                viewBox="0 0 480 360"
-                aria-hidden="true"
-                className="order-first mx-auto w-full max-w-[250px] overflow-visible lg:order-none lg:max-w-[520px]"
-              >
-                {PICTURES[i]}
-              </svg>
-            </Seen>
+/** Real interface pieces instead of symbols, one per building block. */
+function pictures(ui: LandingCopy["engine"]["ui"]): ReactNode[] {
+  return [
+    <div key="in" className="grid gap-3">
+      {ui.inbox.map((n, i) => (
+        <div key={n.from} className={clsx(panel, "rise px-5 py-3.5")} style={delay(i)}>
+          <p className="text-[0.9375rem] font-semibold">{n.from}</p>
+          <p className="truncate text-[1.0625rem] text-body">{n.text}</p>
+        </div>
+      ))}
+    </div>,
+    <div key="read" className={clsx(panel, "rise p-6")} style={delay(0)}>
+      <dl className="grid gap-4">
+        {ui.facts.map((f, i) => (
+          <div key={f.label} className="rise" style={delay(i + 1)}>
+            <dt className="text-[0.9375rem] text-body">{f.label}</dt>
+            <dd className="text-[1.1875rem] font-semibold tracking-[-0.015em]">{f.value}</dd>
           </div>
         ))}
+      </dl>
+      <p className="rise mt-5 rounded-[14px] bg-[#fff1cc] px-4 py-3 text-[1.0625rem] font-medium" style={delay(4)}>
+        {ui.missing}
+      </p>
+    </div>,
+    <ol key="flow" className={clsx(panel, "rise grid gap-1 p-3")} style={delay(0)}>
+      {ui.steps.map((s, i) => (
+        <li key={s} className={clsx("flex items-center gap-4 rounded-[14px] px-4 py-3.5 text-[1.125rem] font-medium", i === 2 && "bg-lilac")}>
+          {i < 2 ? (
+            <Check />
+          ) : (
+            <span aria-hidden="true" className={clsx("h-6 w-6 shrink-0 rounded-full border-2", i === 2 ? "border-violet" : "border-[#c7c7cc]")} />
+          )}
+          {s}
+        </li>
+      ))}
+    </ol>,
+    <div key="run" className={clsx(panel, "rise p-5")} style={delay(0)}>
+      <ul className="grid grid-cols-3 rounded-[14px] bg-fog p-1 text-center text-[0.9375rem] font-medium sm:text-[1rem]">
+        {ui.paths.map((p, i) => (
+          <li key={p} className={clsx("rounded-[11px] px-1 py-2.5", i === 2 && "bg-white shadow-[0_2px_8px_rgba(0,0,0,0.14)]")}>
+            {p}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 border border-[#8b8b8b] bg-[#d6d3ce] font-[Tahoma,Verdana,sans-serif] text-[13px] tracking-normal text-black">
+        <div className="h-6 bg-[#33527f]" />
+        <div className="grid gap-2 p-4">
+          {ui.facts.slice(0, 2).map((f, i) => (
+            <div key={f.label} className="grid grid-cols-[74px_minmax(0,1fr)] items-center">
+              <span>{f.label}</span>
+              <span className={clsx("truncate bg-white px-2 py-1 outline-2", i === 1 ? "outline-violet" : "outline-transparent")}>{f.value}</span>
+            </div>
+          ))}
+        </div>
       </div>
+      <p className="mt-4 text-center text-[1rem] text-body">{ui.pathNote}</p>
+    </div>,
+    <div key="ok" className={clsx(panel, "rise mx-auto max-w-[340px] overflow-hidden rounded-[26px] text-center")} style={delay(0)}>
+      <p className="px-6 pt-7 text-[1.25rem] font-semibold tracking-[-0.02em]">{ui.confirmTitle}</p>
+      <p className="px-6 pt-2 pb-6 text-[1.0625rem] leading-[1.4] text-body">{ui.confirmText}</p>
+      <div aria-hidden="true" className="flex gap-2 p-3 pt-0 text-[1.0625rem] font-medium">
+        <span className="flex-1 rounded-[15px] bg-[#e3e3e8] py-3">{ui.confirmNo}</span>
+        <span className="flex-1 rounded-[15px] bg-violet py-3 text-white">{ui.confirmYes}</span>
+      </div>
+    </div>,
+  ];
+}
 
-      <p className="mt-12 max-w-[38em] text-[1.25rem] lg:ml-[50%]">{copy.note}</p>
+const TONES = ["bg-fog text-ink", "bg-lilac text-ink", "bg-mid text-ink", "bg-violet text-white", "bg-ink text-white"];
+
+export function EngineSection({ copy }: { copy: LandingCopy["engine"] }) {
+  const ui = pictures(copy.ui);
+  return (
+    <section id="engine" aria-labelledby="engine-heading" className="section-anchor px-5 py-28 sm:px-10 sm:py-40">
+      <div className="mx-auto max-w-[1160px]">
+        <h2 id="engine-heading" className="display mx-auto max-w-[17ch] text-center">
+          {copy.h2}
+        </h2>
+        <p className="mx-auto mt-5 max-w-[34em] text-center text-[1.25rem] text-balance">{copy.text}</p>
+
+        <div className="mt-14 sm:mt-20">
+          {copy.blocks.map((block, i) => (
+            <div key={block.name} className="stack-card mb-6 last:mb-0" style={{ "--k": i } as CSSProperties}>
+              <Seen
+                className={clsx(
+                  "grid min-h-[min(66svh,540px)] grid-cols-1 items-center gap-8 overflow-clip rounded-[32px] p-6 sm:p-12 md:grid-cols-2 md:gap-14",
+                  TONES[i],
+                )}
+              >
+                <div>
+                  <h3 className="text-[clamp(2rem,1.4rem+2.4vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.035em]">
+                    {block.name}
+                  </h3>
+                  {block.subtitle ? <p className="mt-2 text-[1.0625rem] font-medium opacity-80">{block.subtitle}</p> : null}
+                  <p className="mt-6 max-w-[24em] text-[1.25rem] leading-[1.42] md:mt-8 md:text-[1.375rem]">{block.job}</p>
+                </div>
+                <div className="mx-auto w-full max-w-[440px] min-w-0 [&_*]:min-w-0">{ui[i]}</div>
+              </Seen>
+            </div>
+          ))}
+        </div>
+        <p className="mx-auto mt-14 max-w-[34em] text-center text-[1.125rem] text-balance">{copy.note}</p>
+      </div>
     </section>
   );
 }

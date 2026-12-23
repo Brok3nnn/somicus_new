@@ -31,9 +31,9 @@ export default function EnglishOpenGraphImage() {
             letterSpacing: "-0.02em",
           }}
         >
-          <span style={{ color: "#ffd966" }}>[</span>
+          <span style={{ color: "#dccffa" }}>[</span>
           <span>Somicus</span>
-          <span style={{ color: "#ffd966" }}>]</span>
+          <span style={{ color: "#dccffa" }}>]</span>
         </div>
         <div
           style={{
@@ -44,7 +44,7 @@ export default function EnglishOpenGraphImage() {
             maxWidth: "960px",
           }}
         >
-          Automation for existing business software
+          AI for the software you already have
         </div>
         <div
           style={{
@@ -55,13 +55,13 @@ export default function EnglishOpenGraphImage() {
             lineHeight: 1.45,
           }}
         >
-          Somicus turns details from emails and PDFs into drafts that you can check, in the software your business already uses.
+          Somicus is the layer between modern AI and existing business software.
         </div>
         <div
           style={{
             marginTop: "32px",
             fontSize: "19px",
-            color: "#ffd966",
+            color: "#dccffa",
           }}
         >
           Now in the pilot phase
