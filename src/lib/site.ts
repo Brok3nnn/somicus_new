@@ -3,6 +3,9 @@ export const SITE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://www.somicus.
 /** Central contact address displayed on the site and used as form recipient. */
 export const CONTACT_EMAIL = "emmanuel@somicus.com";
 
+/** Everyone who receives pilot requests; shown in the pilot section. */
+export const PILOT_EMAILS = [CONTACT_EMAIL, "kilian@somicus.com"];
+
 export const GOOGLE_SITE_VERIFICATION = "FqmL6h2f1I_RVUM7F0v0X_vQWwg5FKaCCxsFT46fiqQ";
 
 export type Locale = "de" | "en";
