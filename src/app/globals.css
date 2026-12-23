@@ -1,108 +1,183 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-schibsted-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-ink: #21153f;
+  --color-body: #3b2f57;
+  --color-violet: #6e3fd8;
+  --color-mid: #c4adf7;
+  --color-lilac: #eee9fc;
+  --color-yellow: #ffd966;
 }
 
 :root {
-  color-scheme: dark;
-  --bg: #080c0e;
-  --bg-elevated: #0d1316;
-  --bg-subtle: #121a1e;
-  --border: rgba(216, 232, 238, 0.09);
-  --border-strong: rgba(216, 232, 238, 0.18);
-  --text-primary: #f3f6f7;
-  --text-body: #c4d0d4;
-  --text-muted: #8f9fa5;
-  --accent: #9b72f6;
-  --accent-soft: #bfa5fb;
+  color-scheme: light;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
-  background-color: var(--bg);
-  color: var(--text-primary);
+  background-color: #ffffff;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
   text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100%;
+  background-color: #ffffff;
+  color: var(--color-body);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-violet);
+  outline-offset: 4px;
+}
+
+.on-dark :where(a, button):focus-visible {
+  outline-color: var(--color-yellow);
+}
+
+.section-anchor {
+  scroll-margin-top: 5.5rem;
+}
+
+.display {
+  color: var(--color-ink);
+  font-size: clamp(2.25rem, 1.2rem + 3.9vw, 4.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  word-spacing: 0.06em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Hero scene: the photo stays, the text scrolls over it. JS only sets --p and --s. */
+.scene-photo {
+  transform: scale(calc(1 + var(--p, 0) * 0.28));
+  transform-origin: 54% 74%;
+}
+
+.scene-veil {
+  background: #5f31cb;
+  opacity: calc(var(--p, 1) * 0.88);
+}
+
+.word {
+  white-space: nowrap;
+  opacity: clamp(0.18, calc(var(--s, 1) * var(--n) - var(--i)), 1);
+}
+
+/* Reveal on scroll. Content is complete without JS. */
+.rise {
+  transition:
+    opacity 700ms var(--ease) var(--d, 0ms),
+    transform 700ms var(--ease) var(--d, 0ms);
+}
+
+[data-seen="false"] .rise {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 800ms var(--ease) var(--d, 0ms);
+}
+
+[data-seen="false"] .piece {
+  transform: var(--from, translateY(-40px));
+}
+
+.trace {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 1100ms var(--ease) var(--d, 0ms);
+}
+
+[data-seen="false"] .trace {
+  stroke-dashoffset: 1;
+}
+
+/* Building blocks stack on top of each other where a whole card fits on screen */
+@media (min-height: 700px) {
+  .stack-card {
+    position: sticky;
+    top: calc(84px + var(--k) * 14px);
+  }
+}
+
+/* Workflow: phrases are marked, then the matching values arrive */
+.wf-mark {
+  background-image: linear-gradient(var(--color-yellow), var(--color-yellow));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.1em 0.2em;
+  margin: 0 -0.08em;
+  transition: background-size 420ms var(--ease) var(--d, 0ms);
+}
+
+.wf-mark[data-on="false"] {
+  background-size: 0% 100%;
+}
+
+.wf-value {
+  transition:
+    opacity 360ms var(--ease) var(--d, 0ms),
+    transform 360ms var(--ease) var(--d, 0ms);
+}
+
+.wf-value[data-on="false"] {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+
+@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .wf-scene {
+    height: 330vh;
+  }
+  .wf-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .wf-sheet {
+    transform: translateX(calc((1 - var(--a, 1)) * 52%)) rotate(calc(var(--a, 1) * -1.6deg));
+  }
+  .wf-draft {
+    opacity: var(--a, 1);
+    transform: translateX(calc((1 - var(--a, 1)) * 60px));
+  }
+  .wf-corner {
+    transform: translate(
+      calc((1 - var(--a, 1)) * var(--dx) * 70px),
+      calc((1 - var(--a, 1)) * var(--dy) * 70px)
+    );
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-}
-
-body {
-  min-height: 100%;
-  background-color: var(--bg);
-  color: var(--text-body);
-  font-size: 1.0625rem; /* 17px minimum body size */
-  line-height: 1.62;
-  overflow-x: clip;
-}
-
-/* Section anchor spacing so fixed header never clips headings */
-.section-anchor {
-  scroll-margin-top: 6rem;
-}
-
-/* Safe German word wrapping on narrow mobile viewports (360px) */
-.de-hyphen {
-  hyphens: auto;
-  overflow-wrap: break-word;
-}
-
-@media (min-width: 640px) {
-  .de-hyphen-mobile {
-    hyphens: none;
+  .scene-photo {
+    transform: none;
   }
-}
-
-/* Workflow bracket reveal animation (full HTML visible by default without JS) */
-.wf-bracket-left,
-.wf-bracket-right {
-  transition:
-    opacity 280ms var(--ease),
-    transform 280ms var(--ease);
-}
-
-.wf-item[data-revealed="false"] .wf-bracket-left {
-  opacity: 0;
-  transform: translateX(-4px);
-}
-
-.wf-item[data-revealed="false"] .wf-bracket-right {
-  opacity: 0;
-  transform: translateX(4px);
-}
-
-.wf-value {
-  transition:
-    opacity 260ms var(--ease),
-    transform 260ms var(--ease);
-}
-
-.wf-value[data-revealed="false"] {
-  opacity: 0;
-  transform: translateY(3px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wf-bracket-left,
-  .wf-bracket-right,
+  .rise,
+  .piece,
+  .trace,
+  .word,
+  .wf-mark,
   .wf-value {
-    transition: none;
+    transition: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-}
-
-/* Forced Colors Mode fallback so structure and focus remain clear */
-@media (forced-colors: active) {
-  :root {
-    --border: CanvasText;
-    --border-strong: CanvasText;
-    --accent: Highlight;
+    stroke-dashoffset: 0 !important;
+    background-size: 100% 100% !important;
   }
 }

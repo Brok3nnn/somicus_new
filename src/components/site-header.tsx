@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { clsx } from "clsx";
 import { SomicusLogo } from "@/components/somicus-logo";
-import { homePath, legalPath, type Locale, type SectionId } from "@/lib/site";
+import { homePath, legalPath, SECTION_IDS, type Locale, type SectionId } from "@/lib/site";
 
 interface NavItem {
   id: Exclude<SectionId, "top">;
@@ -67,101 +67,51 @@ export function SiteHeader({
   mode: "landing" | "legal";
   legalDoc?: "imprint" | "privacy";
 }) {
-  const [scrolled, setScrolled] = useState(mode === "legal");
   const [activeSection, setActiveSection] = useState<SectionId>("top");
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const items = NAV_ITEMS[locale];
   const labels = LABELS[locale];
 
-  // Transparent at top over Hero; switches to solid deep obsidian as soon as the user scrolls
+  // The active section is the last one whose top has passed the upper part of the screen.
+  // This also works for the tall pinned scenes.
   useEffect(() => {
     if (mode !== "landing") return;
+    let current: SectionId = "top";
+    let first = true;
+    let raf = 0;
 
-    const updateScroll = () => {
-      setScrolled(window.scrollY > 24);
+    const update = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.35;
+      let next: SectionId = "top";
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) next = id;
+      }
+      if (next === current) {
+        first = false;
+        return;
+      }
+      current = next;
+      setActiveSection(next);
+      if (!first) {
+        const base = homePath(locale);
+        window.history.replaceState(null, "", next === "top" ? base : `${base}#${next}`);
+      }
+      first = false;
+    };
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
     };
 
-    const frame = window.requestAnimationFrame(updateScroll);
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll, { passive: true });
-    window.addEventListener("hashchange", updateScroll);
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
-      window.removeEventListener("hashchange", updateScroll);
-    };
-  }, [mode]);
-
-  // Active section tracking via IntersectionObserver + replaceState URL sync
-  useEffect(() => {
-    if (mode !== "landing") return;
-
-    const trackedIds: SectionId[] = ["top", "mission", "workflow", "engine", "security", "pilot"];
-    const elements = trackedIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (elements.length === 0) return;
-
-    const initialHash = window.location.hash.replace(/^#/, "") as SectionId;
-    const hasValidHash = trackedIds.includes(initialHash);
-    const initFrame = hasValidHash
-      ? window.requestAnimationFrame(() => setActiveSection(initialHash))
-      : 0;
-
-    const visibleRatios = new Map<SectionId, number>();
-    let current: SectionId = hasValidHash ? initialHash : "top";
-    let userHasScrolled = false;
-
-    const onFirstScroll = () => {
-      userHasScrolled = true;
-    };
-    window.addEventListener("scroll", onFirstScroll, { passive: true, once: true });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = entry.target.id as SectionId;
-          visibleRatios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
-        }
-
-        let bestId: SectionId = current;
-        let bestScore = -1;
-        for (const id of trackedIds) {
-          const ratio = visibleRatios.get(id) ?? 0;
-          if (ratio > bestScore) {
-            bestScore = ratio;
-            bestId = id;
-          }
-        }
-
-        if (bestScore > 0 && bestId !== current) {
-          current = bestId;
-          setActiveSection(bestId);
-          if (userHasScrolled) {
-            const base = homePath(locale);
-            const nextUrl = bestId === "top" ? base : `${base}#${bestId}`;
-            const currentFull = `${window.location.pathname}${window.location.hash}`;
-            if (currentFull !== nextUrl) {
-              window.history.replaceState(null, "", nextUrl);
-            }
-          }
-        }
-      },
-      {
-        rootMargin: "-22% 0px -50% 0px",
-        threshold: [0, 0.15, 0.35, 0.6],
-      },
-    );
-
-    for (const el of elements) observer.observe(el);
-
-    return () => {
-      if (initFrame) window.cancelAnimationFrame(initFrame);
-      observer.disconnect();
-      window.removeEventListener("scroll", onFirstScroll);
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [locale, mode]);
 
@@ -189,159 +139,94 @@ export function SiteHeader({
     return activeSection !== "top" ? `${base}#${activeSection}` : base;
   };
 
-  const solidHeader = mode === "legal" || scrolled || mobileOpen;
-
-  return (
-    <header
+  const langLink = (target: Locale) => (
+    <Link
+      href={switchHref(target)}
+      hrefLang={target}
+      aria-current={locale === target ? "true" : undefined}
       className={clsx(
-        "fixed inset-x-0 top-0 z-40 border-b transition-colors duration-150",
-        solidHeader ? "border-white/[0.08] bg-[#080c0e]" : "border-transparent bg-transparent",
+        "px-1.5 py-2 transition-colors duration-150 hover:text-violet",
+        locale === target ? "font-bold" : "font-medium",
       )}
     >
+      {target.toUpperCase()}
+    </Link>
+  );
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-40 bg-white text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-[#f3f6f7] focus:px-4 focus:py-2 focus:text-[0.875rem] focus:font-medium focus:text-[#080c0e]"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-yellow focus:px-4 focus:py-2 focus:font-semibold"
       >
         {labels.skipToContent}
       </a>
 
-      <div className="mx-auto flex h-[72px] max-w-[1160px] items-center justify-between gap-6 px-5 sm:px-8">
-        <a
-          href={sectionHref("top")}
-          aria-label={labels.homeAria}
-          className="inline-flex shrink-0 items-center py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]"
-        >
-          <SomicusLogo tone="light" className="h-[20px]" />
+      <div className="flex h-[72px] items-center justify-between gap-6 px-5 sm:px-10">
+        <a href={sectionHref("top")} aria-label={labels.homeAria} className="shrink-0 py-1">
+          <SomicusLogo tone="dark" className="h-[26px]" />
         </a>
 
-        {/* Desktop anchor navigation */}
-        <nav aria-label={labels.navAria} className="hidden items-center gap-7 lg:flex">
-          {items.map((item) => {
-            const isActive = mode === "landing" && activeSection === item.id;
-            const isCta = item.id === "pilot";
-            if (isCta) {
+        <div className="flex items-center gap-3">
+          <nav
+            aria-label={labels.navAria}
+            className="hidden items-center gap-1 text-[1rem] font-medium lg:flex"
+          >
+            {items.map((item) => {
+              const isActive = mode === "landing" && activeSection === item.id;
               return (
                 <a
                   key={item.id}
                   href={sectionHref(item.id)}
                   aria-current={isActive ? "location" : undefined}
                   className={clsx(
-                    "rounded-full border px-4 py-1.5 text-[0.875rem] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
-                    isActive
-                      ? "border-[#f3f6f7] bg-[#f3f6f7] text-[#080c0e]"
-                      : "border-white/25 text-[#f3f6f7] hover:border-white/55 hover:text-[#ffffff]",
+                    "flex min-h-[46px] items-center rounded-lg px-4 transition-colors duration-150",
+                    item.id === "pilot"
+                      ? "order-1 ml-3 bg-violet font-semibold text-white hover:bg-ink"
+                      : isActive
+                        ? "bg-lilac"
+                        : "hover:text-violet",
                   )}
                 >
                   {item.label}
                 </a>
               );
-            }
-            return (
-              <a
-                key={item.id}
-                href={sectionHref(item.id)}
-                aria-current={isActive ? "location" : undefined}
-                className={clsx(
-                  "relative py-1 text-[0.875rem] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
-                  isActive
-                    ? "text-[#ffffff] after:absolute after:inset-x-0 after:-bottom-1 after:h-[1.5px] after:bg-[#f3f6f7]"
-                    : solidHeader
-                      ? "text-[#9cb0b6] hover:text-[#f3f6f7]"
-                      : "text-[#dbe6e9] hover:text-[#ffffff]",
-                )}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
+            })}
+          </nav>
 
-        {/* Right: DE / EN switcher (DE always first) + mobile menu button */}
-        <div className="flex items-center gap-3">
-          <div
-            role="group"
-            aria-label={labels.langAria}
-            className="inline-flex items-center gap-2 text-[0.875rem]"
-          >
-            <Link
-              href={switchHref("de")}
-              hrefLang="de"
-              aria-current={locale === "de" ? "true" : undefined}
-              className={clsx(
-                "px-1 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]",
-                locale === "de"
-                  ? "font-semibold text-[#ffffff]"
-                  : solidHeader
-                    ? "font-medium text-[#8f9fa5] hover:text-[#f3f6f7]"
-                    : "font-medium text-[#bfd0d5] hover:text-[#ffffff]",
-              )}
-            >
-              DE
-            </Link>
-            <span aria-hidden="true" className="text-white/25">
-              /
-            </span>
-            <Link
-              href={switchHref("en")}
-              hrefLang="en"
-              aria-current={locale === "en" ? "true" : undefined}
-              className={clsx(
-                "px-1 py-1 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]",
-                locale === "en"
-                  ? "font-semibold text-[#ffffff]"
-                  : solidHeader
-                    ? "font-medium text-[#8f9fa5] hover:text-[#f3f6f7]"
-                    : "font-medium text-[#bfd0d5] hover:text-[#ffffff]",
-              )}
-            >
-              EN
-            </Link>
+          <div role="group" aria-label={labels.langAria} className="-mr-1.5 flex items-center text-[1rem] max-lg:mr-0">
+            {langLink("de")}
+            {langLink("en")}
           </div>
 
           <button
             type="button"
-            onClick={() => setMobileOpen((open) => !open)}
             aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation"
+            aria-controls="mobile-menu"
             aria-label={mobileOpen ? labels.menuClose : labels.menuOpen}
-            className="inline-flex size-10 items-center justify-center rounded-full text-[#f3f6f7] transition-colors duration-150 hover:bg-white/[0.08] lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b72f6]"
+            onClick={() => setMobileOpen((open) => !open)}
+            className="grid h-12 w-12 place-items-center rounded-lg bg-lilac lg:hidden"
           >
-            {mobileOpen ? (
-              <X className="size-5" aria-hidden="true" />
-            ) : (
-              <Menu className="size-5" aria-hidden="true" />
-            )}
+            {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu drawer */}
       {mobileOpen ? (
-        <nav
-          id="mobile-navigation"
-          aria-label={labels.navAria}
-          className="border-t border-white/[0.08] bg-[#080c0e] px-5 py-6 sm:px-8 lg:hidden"
-        >
-          <ul className="flex flex-col gap-1">
-            {items.map((item) => {
-              const isActive = mode === "landing" && activeSection === item.id;
-              return (
-                <li key={item.id}>
-                  <a
-                    href={sectionHref(item.id)}
-                    aria-current={isActive ? "location" : undefined}
-                    onClick={() => setMobileOpen(false)}
-                    className={clsx(
-                      "block py-3 text-[1.0625rem] font-medium transition-colors duration-150",
-                      isActive ? "text-[#ffffff]" : "text-[#b6c5ca] hover:text-[#ffffff]",
-                    )}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+        <nav id="mobile-menu" aria-label={labels.navAria} className="grid gap-1 p-3 pt-1 lg:hidden">
+          {items.map((item) => (
+            <a
+              key={item.id}
+              href={sectionHref(item.id)}
+              onClick={() => setMobileOpen(false)}
+              className={clsx(
+                "rounded-lg px-4 py-3.5 text-[1.375rem] font-semibold tracking-[-0.02em]",
+                item.id === "pilot" ? "mt-2 bg-violet text-white" : "hover:bg-lilac",
+              )}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
       ) : null}
     </header>

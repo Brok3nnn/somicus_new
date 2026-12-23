@@ -1,260 +1,124 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { clsx } from "clsx";
 import type { LandingCopy } from "@/content/copy";
 
-/** Tiny Somicus logo corner brackets used exclusively to mark recognized phrases in Workflow. */
-function BracketMark({ side }: { side: "left" | "right" }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 8 18"
-      className={clsx(
-        "inline-block h-[1.02em] w-[0.34em] shrink-0 align-[-0.14em] text-[#9b72f6]",
-        side === "left" ? "wf-bracket-left mr-[0.08em]" : "wf-bracket-right ml-[0.08em]",
-      )}
-    >
-      {side === "left" ? (
-        <path
-          d="M6.5 1.5 H3.2 A1.7 1.7 0 0 0 1.5 3.2 V14.8 A1.7 1.7 0 0 0 3.2 16.5 H6.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.65"
-          strokeLinecap="round"
-        />
-      ) : (
-        <path
-          d="M1.5 1.5 H4.8 A1.7 1.7 0 0 1 6.5 3.2 V14.8 A1.7 1.7 0 0 1 4.8 16.5 H1.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.65"
-          strokeLinecap="round"
-        />
-      )}
-    </svg>
-  );
-}
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+const CORNERS = [
+  { pos: "top-0 left-0", rot: 0, dx: -1, dy: -1 },
+  { pos: "top-0 right-0", rot: 90, dx: 1, dy: -1 },
+  { pos: "right-0 bottom-0", rot: 180, dx: 1, dy: 1 },
+  { pos: "bottom-0 left-0", rot: 270, dx: -1, dy: 1 },
+];
 
+/** The logo brackets close around the draft while the message is read. Progress follows the scroll. */
 export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
   const [activeTab, setActiveTab] = useState(0);
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
-
-  const [revealedFields, setRevealedFields] = useState<Set<string> | null>(null);
-  const [openFieldRevealed, setOpenFieldRevealed] = useState(true);
-  const [footerRevealed, setFooterRevealed] = useState(true);
-
-  const sectionRef = useRef<HTMLElement>(null);
+  /** Number of revealed steps; null shows everything (no JS, reduced motion). */
+  const [step, setStep] = useState<number | null>(null);
+  /** After a tab click the example plays by itself, step by step. */
+  const [stagger, setStagger] = useState(false);
+  const [highlighted, setHighlighted] = useState<string | null>(null);
+  const sceneRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const tabListRef = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{ left: number; top: number; width: number }>({
-    left: 0,
-    top: 0,
-    width: 0,
-  });
-
-  const hasStartedInitialRef = useRef(false);
-  const timersRef = useRef<number[]>([]);
-  const reducedMotionRef = useRef(false);
+  const playedRef = useRef(false);
 
   const current = copy.examples[activeTab] ?? copy.examples[0];
+  const order = [...new Set(current.segments.flatMap((s) => (s.fieldId ? [s.fieldId] : [])))];
 
-  const clearTimers = useCallback(() => {
-    for (const id of timersRef.current) {
-      window.clearTimeout(id);
-    }
-    timersRef.current = [];
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = scene.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const room = rect.height - vh;
+      const pinned = window.matchMedia("(min-width: 1024px) and (min-height: 700px)").matches;
+      const p = pinned ? clamp(-rect.top / room) : clamp((vh * 0.55 - rect.top) / (rect.height * 0.6));
+      scene.style.setProperty("--a", clamp((p - 0.04) / 0.2).toFixed(3));
+      if (!playedRef.current) setStep(Math.max(0, Math.floor((p - 0.22) / 0.095)));
+    };
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, []);
 
-  const showAllImmediately = useCallback(() => {
-    clearTimers();
-    setRevealedFields(null);
-    setOpenFieldRevealed(true);
-    setFooterRevealed(true);
-  }, [clearTimers]);
-
-  const playSequence = useCallback(
-    (tabIndex: number, fast: boolean) => {
-      clearTimers();
-
-      if (reducedMotionRef.current) {
-        showAllImmediately();
-        return;
-      }
-
-      const example = copy.examples[tabIndex] ?? copy.examples[0];
-      const order: string[] = [];
-      for (const seg of example.segments) {
-        if (seg.fieldId && !order.includes(seg.fieldId)) {
-          order.push(seg.fieldId);
-        }
-      }
-
-      setRevealedFields(new Set());
-      setOpenFieldRevealed(false);
-      setFooterRevealed(false);
-
-      const stepDelay = fast ? 190 : 440;
-      const startDelay = fast ? 60 : 180;
-
-      order.forEach((fieldId, idx) => {
-        const t = window.setTimeout(() => {
-          setRevealedFields((prev) => {
-            const next = new Set(prev ?? []);
-            next.add(fieldId);
-            return next;
-          });
-        }, startDelay + idx * stepDelay);
-        timersRef.current.push(t);
-      });
-
-      const afterFields = startDelay + order.length * stepDelay;
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setOpenFieldRevealed(true);
-        }, afterFields + (fast ? 120 : 280)),
-      );
-
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setFooterRevealed(true);
-        }, afterFields + (fast ? 260 : 560)),
-      );
-    },
-    [clearTimers, copy.examples, showAllImmediately],
-  );
-
-  const updateIndicator = useCallback(() => {
-    const activeEl = tabRefs.current[activeTab];
-    const listEl = tabListRef.current;
-    if (!activeEl || !listEl) return;
-    setIndicator({
-      left: activeEl.offsetLeft,
-      top: activeEl.offsetTop + activeEl.offsetHeight - 2,
-      width: activeEl.offsetWidth,
-    });
-  }, [activeTab]);
-
-  useEffect(() => {
-    updateIndicator();
-    window.addEventListener("resize", updateIndicator, { passive: true });
-    return () => window.removeEventListener("resize", updateIndicator);
-  }, [updateIndicator]);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reducedMotionRef.current = mq.matches;
-
-    const onMotionChange = (e: MediaQueryListEvent) => {
-      reducedMotionRef.current = e.matches;
-      if (e.matches) showAllImmediately();
-    };
-    mq.addEventListener("change", onMotionChange);
-
-    if (mq.matches) {
-      return () => {
-        mq.removeEventListener("change", onMotionChange);
-      };
+  const selectTab = (next: number) => {
+    if (next === activeTab) return;
+    playedRef.current = true;
+    setHighlighted(null);
+    setActiveTab(next);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStep(null);
+      return;
     }
-
-    const section = sectionRef.current;
-    if (!section) {
-      return () => {
-        mq.removeEventListener("change", onMotionChange);
-      };
-    }
-
-    const rect = section.getBoundingClientRect();
-    const alreadyHalfVisible = rect.top < window.innerHeight * 0.65 && rect.bottom > 0;
-
-    if (alreadyHalfVisible) {
-      hasStartedInitialRef.current = true;
-      playSequence(0, false);
-    } else {
-      setRevealedFields(new Set());
-      setOpenFieldRevealed(false);
-      setFooterRevealed(false);
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          if (entry?.isIntersecting && !hasStartedInitialRef.current) {
-            hasStartedInitialRef.current = true;
-            playSequence(0, false);
-            observer.disconnect();
-          }
-        },
-        { threshold: 0.45 },
-      );
-      observer.observe(section);
-
-      return () => {
-        observer.disconnect();
-        clearTimers();
-        mq.removeEventListener("change", onMotionChange);
-      };
-    }
-
-    return () => {
-      clearTimers();
-      mq.removeEventListener("change", onMotionChange);
-    };
-  }, [clearTimers, playSequence, showAllImmediately]);
-
-  const selectTab = (nextIndex: number) => {
-    if (nextIndex === activeTab) return;
-    setHighlightedId(null);
-    setActiveTab(nextIndex);
-    hasStartedInitialRef.current = true;
-    playSequence(nextIndex, true);
+    setStagger(false);
+    setStep(0);
+    window.requestAnimationFrame(() =>
+      window.requestAnimationFrame(() => {
+        setStagger(true);
+        setStep(99);
+      }),
+    );
   };
 
-  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const onTabKey = (e: KeyboardEvent, index: number) => {
     const count = copy.examples.length;
-    let target: number | null = null;
-    if (e.key === "ArrowRight") target = (index + 1) % count;
-    else if (e.key === "ArrowLeft") target = (index - 1 + count) % count;
-    else if (e.key === "Home") target = 0;
-    else if (e.key === "End") target = count - 1;
-
-    if (target !== null) {
-      e.preventDefault();
-      selectTab(target);
-      tabRefs.current[target]?.focus();
-    }
+    const target =
+      e.key === "ArrowRight"
+        ? (index + 1) % count
+        : e.key === "ArrowLeft"
+          ? (index - 1 + count) % count
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? count - 1
+              : null;
+    if (target === null) return;
+    e.preventDefault();
+    selectTab(target);
+    tabRefs.current[target]?.focus();
   };
 
-  const isFieldRevealed = (fieldId: string) =>
-    revealedFields === null || revealedFields.has(fieldId);
+  const on = (index: number) => step === null || step > index;
+  const delay = (index: number) =>
+    ({ "--d": stagger ? `${index * 140}ms` : "0ms" }) as CSSProperties;
 
   return (
     <section
-      ref={sectionRef}
+      ref={sceneRef}
       id="workflow"
       aria-labelledby="workflow-heading"
-      className="section-anchor border-t border-white/[0.08] py-24 sm:py-32"
+      className="wf-scene bg-lilac"
     >
-      <div className="mx-auto max-w-[1160px] px-5 sm:px-8">
-        <div className="max-w-[62ch]">
-          <h2
-            id="workflow-heading"
-            className="de-hyphen text-[clamp(1.75rem,1.3rem+1.45vw,2.4rem)] leading-[1.12] font-semibold tracking-[-0.025em] text-[#f3f6f7]"
-          >
+      <div className="wf-stage flex flex-col gap-8 overflow-clip px-5 pt-24 pb-20 sm:px-10 lg:justify-between lg:pt-[104px] lg:pb-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <h2 id="workflow-heading" className="display max-w-[11ch]">
             {copy.h2}
           </h2>
-          <p className="mt-4 text-[1.0625rem] leading-[1.64] text-[#c4d0d4]">{copy.text}</p>
-        </div>
-
-        {/* Keyboard-accessible tabs with sliding accent underline */}
-        <div
-          ref={tabListRef}
-          role="tablist"
-          aria-label={copy.tablistAria}
-          className="relative mt-12 flex flex-wrap gap-x-6 gap-y-2 border-b border-white/[0.09] sm:gap-x-9"
-        >
-          {copy.examples.map((ex, idx) => {
-            const selected = idx === activeTab;
-            return (
+          <div
+            role="tablist"
+            aria-label={copy.tablistAria}
+            className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto"
+          >
+            {copy.examples.map((ex, idx) => (
               <button
                 key={ex.id}
                 ref={(el) => {
@@ -263,136 +127,117 @@ export function WorkflowSection({ copy }: { copy: LandingCopy["workflow"] }) {
                 id={`workflow-tab-${ex.id}`}
                 type="button"
                 role="tab"
-                aria-selected={selected}
-                aria-controls={`workflow-panel-${ex.id}`}
-                tabIndex={selected ? 0 : -1}
+                aria-selected={idx === activeTab}
+                aria-controls="workflow-panel"
+                tabIndex={idx === activeTab ? 0 : -1}
                 onClick={() => selectTab(idx)}
-                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                onKeyDown={(e) => onTabKey(e, idx)}
                 className={clsx(
-                  "pb-3.5 text-[0.9375rem] font-medium transition-colors duration-150 sm:text-[1rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9b72f6]",
-                  selected ? "text-[#f3f6f7]" : "text-[#8f9fa5] hover:text-[#f3f6f7]",
+                  "min-h-[46px] rounded-lg px-5 text-[1rem] font-semibold transition-colors duration-150",
+                  idx === activeTab ? "bg-violet text-white" : "bg-white text-ink hover:bg-mid",
                 )}
               >
                 {ex.tabLabel}
               </button>
-            );
-          })}
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 h-[2px] rounded-full bg-[#9b72f6] transition-transform duration-200 ease-out"
-            style={{
-              width: indicator.width > 0 ? `${indicator.width}px` : "0px",
-              transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
-              transitionTimingFunction: "var(--ease)",
-            }}
-          />
+            ))}
+          </div>
         </div>
 
-        {/* Two-column message -> draft panel */}
         <div
-          id={`workflow-panel-${current.id}`}
+          id="workflow-panel"
           role="tabpanel"
           aria-labelledby={`workflow-tab-${current.id}`}
-          className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-7"
+          className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16"
         >
-          {/* Left: Full readable incoming message with Somicus bracket markers */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0d1316] p-7 sm:p-9 lg:col-span-6">
-            <div>
-              <p className="text-[0.8125rem] font-medium tracking-[0.01em] text-[#8f9fa5]">
-                {copy.messageHeading}
-              </p>
-              <p className="mt-6 text-[1.125rem] leading-[1.9] font-normal text-[#edf2f4]">
-                {current.segments.map((seg, idx) => {
-                  if (!seg.fieldId) {
-                    return <span key={idx}>{seg.text}</span>;
-                  }
-                  const fid = seg.fieldId;
-                  const revealed = isFieldRevealed(fid);
-                  const active = highlightedId === fid;
-                  return (
-                    <span
-                      key={idx}
-                      data-revealed={revealed ? "true" : "false"}
-                      onMouseEnter={() => setHighlightedId(fid)}
-                      onMouseLeave={() => setHighlightedId(null)}
-                      className={clsx(
-                        "wf-item inline rounded-[4px] transition-colors duration-150",
-                        active ? "bg-[#9b72f6]/18 text-[#ffffff]" : "",
-                      )}
-                    >
-                      <BracketMark side="left" />
-                      <span>{seg.text}</span>
-                      <BracketMark side="right" />
-                    </span>
-                  );
-                })}
-              </p>
-            </div>
+          <div className="wf-sheet relative z-10 bg-white p-7 shadow-[0_24px_60px_rgba(60,35,120,0.18)] sm:p-11">
+            <p className="text-[1rem] font-semibold text-violet">{copy.messageHeading}</p>
+            <p className="mt-5 text-[1.25rem] leading-[1.7] text-ink sm:text-[1.5rem]">
+              {current.segments.map((seg, i) =>
+                seg.fieldId ? (
+                  <span
+                    key={`${current.id}-${i}`}
+                    className={clsx(
+                      "wf-mark",
+                      highlighted === seg.fieldId && "underline decoration-2 underline-offset-4",
+                    )}
+                    data-on={on(order.indexOf(seg.fieldId))}
+                    style={delay(order.indexOf(seg.fieldId))}
+                    onMouseEnter={() => setHighlighted(seg.fieldId ?? null)}
+                    onMouseLeave={() => setHighlighted(null)}
+                  >
+                    {seg.text}
+                  </span>
+                ) : (
+                  <span key={`${current.id}-${i}`}>{seg.text}</span>
+                ),
+              )}
+            </p>
           </div>
 
-          {/* Right: Structured draft with fixed slots (zero layout shift) */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0d1316] p-7 sm:p-9 lg:col-span-6">
-            <div>
-              <p className="text-[0.8125rem] font-medium tracking-[0.01em] text-[#8f9fa5]">
-                {copy.draftHeading}
-              </p>
-
-              <dl className="mt-5 divide-y divide-white/[0.07]">
-                {current.fields.map((field) => {
-                  const revealed = isFieldRevealed(field.id);
-                  const active = highlightedId === field.id;
-                  return (
-                    <div
-                      key={field.id}
-                      tabIndex={0}
-                      onMouseEnter={() => setHighlightedId(field.id)}
-                      onMouseLeave={() => setHighlightedId(null)}
-                      onFocus={() => setHighlightedId(field.id)}
-                      onBlur={() => setHighlightedId(null)}
-                      className={clsx(
-                        "grid grid-cols-1 gap-1 rounded-lg px-2.5 py-3 transition-colors duration-150 sm:grid-cols-12 sm:items-baseline sm:gap-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#9b72f6]",
-                        active ? "bg-white/[0.05]" : "hover:bg-white/[0.03]",
-                      )}
-                    >
-                      <dt className="text-[0.9375rem] font-medium text-[#8f9fa5] sm:col-span-4">
-                        {field.label}
-                      </dt>
-                      <dd
-                        data-revealed={revealed ? "true" : "false"}
-                        className="wf-value text-[1.0625rem] font-normal text-[#f3f6f7] sm:col-span-8"
-                      >
-                        {field.value}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-
-              {/* Open / missing field row */}
-              <dl className="mt-3 rounded-xl border border-[#9b72f6]/20 bg-[#9b72f6]/[0.06] px-3 py-3.5">
-                <div className="grid grid-cols-1 gap-1 sm:grid-cols-12 sm:items-baseline sm:gap-4">
-                  <dt className="text-[0.9375rem] font-medium text-[#f3f6f7] sm:col-span-4">
-                    {current.openField.label}
-                  </dt>
+          <div className="wf-draft relative p-8 sm:p-12">
+            {CORNERS.map((c) => (
+              <span
+                key={c.rot}
+                aria-hidden="true"
+                className={clsx("wf-corner absolute", c.pos)}
+                style={{ "--dx": c.dx, "--dy": c.dy } as CSSProperties}
+              >
+                <svg
+                  viewBox="0 0 56 56"
+                  className="h-14 w-14 sm:h-[84px] sm:w-[84px]"
+                  style={{ rotate: `${c.rot}deg` }}
+                >
+                  <path
+                    d="M5 50V25A20 20 0 0 1 25 5H50"
+                    fill="none"
+                    stroke="#6e3fd8"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            ))}
+            <p className="text-[1rem] font-semibold text-violet">{copy.draftHeading}</p>
+            <dl className="mt-5 grid gap-4 text-[1.125rem] sm:text-[1.25rem]">
+              {current.fields.map((field) => (
+                <div
+                  key={`${current.id}-${field.id}`}
+                  onMouseEnter={() => setHighlighted(field.id)}
+                  onMouseLeave={() => setHighlighted(null)}
+                  className="grid grid-cols-1 sm:grid-cols-[9.5rem_1fr] sm:gap-4"
+                >
+                  <dt className="text-body">{field.label}</dt>
                   <dd
-                    data-revealed={openFieldRevealed ? "true" : "false"}
-                    className="wf-value text-[1.0625rem] font-medium text-[#bfa5fb] sm:col-span-8"
+                    className={clsx(
+                      "wf-value font-semibold text-ink",
+                      highlighted === field.id && "underline decoration-2 underline-offset-4",
+                    )}
+                    data-on={on(order.indexOf(field.id))}
+                    style={delay(order.indexOf(field.id) + 1)}
                   >
-                    {current.openField.value}
+                    {field.value}
                   </dd>
                 </div>
-              </dl>
-            </div>
-
+              ))}
+            </dl>
             <p
-              data-revealed={footerRevealed ? "true" : "false"}
-              className="wf-value mt-6 text-[0.875rem] font-medium text-[#9cb0b6]"
+              className="wf-value mt-6 inline-block rounded-lg bg-yellow px-4 py-2.5 text-[1.0625rem] font-semibold text-ink sm:text-[1.125rem]"
+              data-on={on(order.length + 1)}
+              style={delay(order.length + 1)}
+            >
+              {current.openField.label} {current.openField.value}
+            </p>
+            <p
+              className="wf-value mt-4 text-[1rem] text-body"
+              data-on={on(order.length + 2)}
+              style={delay(order.length + 2)}
             >
               {copy.draftFooter}
             </p>
           </div>
         </div>
+
+        <p className="max-w-[44em] text-[1rem] text-body">{copy.text}</p>
       </div>
     </section>
   );

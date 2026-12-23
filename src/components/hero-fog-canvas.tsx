@@ -100,12 +100,12 @@ void main() {
   float bottomFade = 1.0 - smoothstep(0.76, 0.94, topUv.y);
   density *= textCalm * bottomFade;
 
-  // Cool blue-teal mist tones sampled from hero-bg.jpg (never pure white)
-  vec3 deepMist = vec3(0.45, 0.58, 0.62);
-  vec3 lightMist = vec3(0.62, 0.73, 0.75);
+  // Pale lilac morning mist, matched to hero-morgen.jpg
+  vec3 deepMist = vec3(0.90, 0.85, 0.96);
+  vec3 lightMist = vec3(1.0, 0.97, 0.98);
   vec3 color = mix(deepMist, lightMist, clamp(fog2 * 0.85, 0.0, 1.0));
 
-  float alpha = clamp(density * 0.28, 0.0, 0.28);
+  float alpha = clamp(density * 0.78, 0.0, 0.7);
   gl_FragColor = vec4(color * alpha, alpha);
 }
 `;

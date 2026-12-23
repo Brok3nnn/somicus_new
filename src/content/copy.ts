@@ -228,7 +228,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     engine: {
       h2: "Fünf Bausteine auf einem gemeinsamen Kern",
-      text: "Jeder Baustein hat eine klare Aufgabe. Rechts sehen Sie, was mit der Anfrage der Hausverwaltung passieren soll.",
+      text: "Jeder Baustein hat eine klare Aufgabe. Das Beispiel zeigt, was mit der Anfrage der Hausverwaltung passieren soll.",
       colBlock: "Baustein",
       colJob: "Aufgabe",
       colExample: "Im Beispiel",
@@ -467,7 +467,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     engine: {
       h2: "Five building blocks on one shared core",
-      text: "Each building block has one clear job. On the right you can see what should happen to the request from the property manager.",
+      text: "Each building block has one clear job. The example shows what should happen to the request from the property manager.",
       colBlock: "Building block",
       colJob: "Job",
       colExample: "In the example",

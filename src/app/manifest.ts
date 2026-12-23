@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Somicus entwickelt Automatisierung für bestehende Branchensoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
     start_url: "/",
     display: "standalone",
-    background_color: "#080c0e",
-    theme_color: "#080c0e",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     icons: [
       {
         src: "/icon.svg",

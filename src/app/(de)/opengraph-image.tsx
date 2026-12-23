@@ -14,8 +14,8 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          background: "#080c0e",
-          color: "#f3f6f7",
+          background: "#6e3fd8",
+          color: "#ffffff",
           fontFamily: "sans-serif",
           padding: "80px 88px",
         }}
@@ -31,9 +31,9 @@ export default function OpenGraphImage() {
             letterSpacing: "-0.02em",
           }}
         >
-          <span style={{ color: "#9b72f6" }}>[</span>
+          <span style={{ color: "#ffd966" }}>[</span>
           <span>Somicus</span>
-          <span style={{ color: "#9b72f6" }}>]</span>
+          <span style={{ color: "#ffd966" }}>]</span>
         </div>
         <div
           style={{
@@ -50,7 +50,7 @@ export default function OpenGraphImage() {
           style={{
             marginTop: "28px",
             fontSize: "24px",
-            color: "#c7d3d6",
+            color: "#ffffff",
             maxWidth: "880px",
             lineHeight: 1.45,
           }}
@@ -61,7 +61,7 @@ export default function OpenGraphImage() {
           style={{
             marginTop: "32px",
             fontSize: "19px",
-            color: "#93a7ad",
+            color: "#ffd966",
           }}
         >
           Jetzt in der Pilotphase
