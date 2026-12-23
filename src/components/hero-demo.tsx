@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
-import type { LandingCopy, LegacyLabels } from "@/content/copy";
+import type { DemoTask, LandingCopy, LegacyLabels } from "@/content/copy";
 import { clamp, useScrollFrame } from "@/lib/use-scroll-frame";
 
 type Decision = "open" | "approved" | "discarded";
@@ -10,17 +10,17 @@ type Decision = "open" | "approved" | "discarded";
 /** Plain grey desktop program, invented for the simulation. */
 function LegacyWindow({
   copy,
-  task,
+  kind,
   step,
   decision,
 }: {
   copy: LegacyLabels;
-  task: number;
+  kind: DemoTask["kind"];
   step: number;
   decision: Decision;
 }) {
   const kept = decision !== "discarded";
-  const creating = task === 0 && kept;
+  const creating = kind === "create" && kept;
   const form = [
     { label: copy.fields.customer, value: copy.values.customer, at: 2 },
     { label: copy.fields.address, value: copy.values.address, at: 3 },
@@ -31,7 +31,7 @@ function LegacyWindow({
       at: 4,
     },
   ];
-  const moved = task === 2 && step >= 3 && kept;
+  const moved = kind === "move" && step >= 3 && kept;
 
   return (
     <div className="border border-[#8b8b8b] bg-[#d6d3ce] font-[Tahoma,Verdana,sans-serif] text-[13px] leading-[1.35] tracking-normal text-black shadow-[0_18px_40px_rgba(0,0,0,0.18)]">
@@ -83,12 +83,12 @@ function LegacyWindow({
           </thead>
           <tbody>
             {copy.rows.map((row, i) => {
-              const found = (task === 1 && step >= 3 && i < 3) || (task === 2 && step >= 1 && i === 1);
+              const found = (kind === "report" && step >= 3 && i < 3) || (kind === "move" && step >= 2 && i === 1);
               return (
                 <tr key={row.no} className={clsx("transition-colors duration-300", found && "bg-mid")}>
                   <td className="px-1.5 py-[5px]">{row.no}</td>
                   <td className="truncate px-1.5">{row.customer}</td>
-                  <td className={clsx("px-1.5 transition-colors", task === 1 && step >= 2 && "bg-violet/15 font-bold")}>
+                  <td className={clsx("px-1.5 transition-colors", kind === "report" && step >= 2 && "bg-violet/15 font-bold")}>
                     {row.open}
                   </td>
                   <td className={clsx("px-1.5", i === 1 && moved && "font-bold")}>
@@ -111,7 +111,7 @@ const CORNERS = [
   "bottom-0 left-0 -rotate-90",
 ];
 
-/** Visitors give the AI a task and watch it arrive in the old software, through Somicus. */
+/** Visitors pick an incoming task and watch Somicus do it in the old software. */
 export function HeroDemo({ copy }: { copy: LandingCopy["demo"] }) {
   const [task, setTask] = useState(0);
   /** 0 = prompt sent, 1..n = working steps, n+1 = answer. Starts finished for visitors without JS. */
@@ -177,65 +177,78 @@ export function HeroDemo({ copy }: { copy: LandingCopy["demo"] }) {
         ref={stageRef}
         role="group"
         aria-label={copy.aria}
-        className="stage rounded-[28px] bg-mid p-4 sm:rounded-[40px] sm:p-7 lg:p-8"
+        className="stage rounded-[28px] lg:min-h-[500px] bg-mid p-4 sm:rounded-[40px] sm:p-7 lg:p-8"
       >
-        <div className="mx-auto flex w-full max-w-[560px] rounded-full bg-white/60 p-1" role="group" aria-label={copy.ai}>
-          {copy.tasks.map((t, i) => (
-            <button
-              key={t.label}
-              type="button"
-              aria-pressed={i === task}
-              onClick={() => play(i)}
-              className={clsx(
-                "min-h-[44px] flex-1 rounded-full px-2 text-[0.875rem] leading-tight font-medium text-ink transition-colors duration-200 sm:text-[1rem]",
-                i === task ? "bg-white shadow-[0_2px_8px_rgba(0,0,0,0.12)]" : "hover:bg-white/50",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:mt-7 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,0.64fr)_minmax(0,1.3fr)] lg:items-start">
-          {/* AI */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,0.64fr)_minmax(0,1.26fr)] lg:items-start">
+          {/* Incoming work */}
           <div>
-            <p className="mb-3 text-center text-[1rem] font-semibold text-ink">{copy.ai}</p>
-            <div className="flex flex-col gap-3 rounded-[26px] bg-white p-4 text-[1rem] leading-[1.38] shadow-[0_18px_40px_rgba(70,40,150,0.14)] md:min-h-[348px]">
-              <p key={`p${task}`} className="pop ml-6 rounded-[20px] rounded-br-[6px] bg-violet px-4 py-3 text-white">
-                {current.prompt}
-              </p>
-              <div aria-live="polite" className="grid gap-3">
-                {finished ? (
-                  <p className="pop mr-6 rounded-[20px] rounded-bl-[6px] bg-fog px-4 py-3 text-ink">
-                    {decision === "approved"
-                      ? current.done
-                      : decision === "discarded"
-                        ? copy.discarded
-                        : current.reply}
-                  </p>
-                ) : null}
-                {finished && current.confirm && decision === "open" ? (
-                  <div className="pop rounded-[20px] bg-fog p-3">
-                    <p className="px-1 pb-3 font-semibold text-ink">{current.confirm}</p>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setDecision("discarded")}
-                        className="min-h-[44px] flex-1 rounded-[13px] bg-[#e3e3e8] font-medium text-ink hover:bg-[#d8d8de]"
-                      >
-                        {copy.discard}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDecision("approved")}
-                        className="min-h-[44px] flex-1 rounded-[13px] bg-violet font-medium text-white hover:bg-[#5c31bd]"
-                      >
-                        {copy.approve}
-                      </button>
-                    </div>
+            <p className="mb-3 text-center text-[1rem] font-semibold text-ink">{copy.inbox}</p>
+            <div className="grid gap-2.5 text-[1rem] leading-[1.35]">
+              {copy.tasks.map((t, i) => {
+                const active = i === task;
+                return (
+                  <div
+                    key={t.source}
+                    className={clsx(
+                      "rounded-[20px] transition-[background-color,box-shadow] duration-300",
+                      active ? "bg-white shadow-[0_18px_40px_rgba(70,40,150,0.16)]" : "bg-white/55 hover:bg-white/80",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => play(i)}
+                      className="block w-full rounded-[20px] px-4 py-3 text-left"
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="font-semibold text-ink">{t.source}</span>
+                        <span
+                          className={clsx(
+                            "rounded-full px-2.5 py-0.5 text-[0.875rem] font-medium",
+                            t.urgent ? "bg-[#c4291c] text-white" : "bg-[#e3e3e8] text-ink",
+                          )}
+                        >
+                          {t.urgency}
+                        </span>
+                      </span>
+                      <span className="mt-1 block">{t.text}</span>
+                    </button>
+                    {active ? (
+                      <div aria-live="polite">
+                        {finished ? (
+                          <div className="pop mx-2 mb-2 rounded-[14px] bg-fog p-3">
+                            <p className="px-1 font-medium text-ink">
+                              {decision === "approved"
+                                ? current.done
+                                : decision === "discarded"
+                                  ? copy.discarded
+                                  : current.reply}
+                            </p>
+                            {current.confirm && decision === "open" ? (
+                              <div role="group" aria-label={current.confirm} className="mt-3 flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setDecision("discarded")}
+                                  className="min-h-[44px] flex-1 rounded-[12px] bg-[#e3e3e8] font-medium text-ink hover:bg-[#d8d8de]"
+                                >
+                                  {copy.discard}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDecision("approved")}
+                                  className="min-h-[44px] flex-1 rounded-[12px] bg-violet font-medium text-white hover:bg-[#5c31bd]"
+                                >
+                                  {copy.approve}
+                                </button>
+                              </div>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
-              </div>
+                );
+              })}
             </div>
           </div>
 
@@ -269,7 +282,7 @@ export function HeroDemo({ copy }: { copy: LandingCopy["demo"] }) {
           {/* Existing software */}
           <div className="md:col-span-2 lg:col-span-1">
             <p className="mb-3 text-center text-[1rem] font-semibold text-ink">{copy.software}</p>
-            <LegacyWindow copy={copy.legacy} task={task} step={step} decision={decision} />
+            <LegacyWindow copy={copy.legacy} kind={current.kind} step={step} decision={decision} />
           </div>
         </div>
       </div>

@@ -1,8 +1,12 @@
 import type { Locale } from "@/lib/site";
 
 export interface DemoTask {
-  label: string;
-  prompt: string;
+  /** What happens in the old program: new order, moved date or a report. */
+  kind: "create" | "move" | "report";
+  source: string;
+  urgency: string;
+  urgent?: boolean;
+  text: string;
   /** What Somicus does in the old software, one line per step. */
   log: string[];
   reply: string;
@@ -37,7 +41,7 @@ export interface LandingCopy {
   hero: { h1: string; text: string; button: string; link: string; pilotLine: string };
   demo: {
     aria: string;
-    ai: string;
+    inbox: string;
     layer: string;
     software: string;
     ready: string;
@@ -93,18 +97,18 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     meta: {
       title: "Somicus | Automatisierungsinfrastruktur für bestehende Unternehmenssoftware",
       description:
-        "Somicus entwickelt die Schicht zwischen moderner KI und bestehender Unternehmenssoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
+        "Somicus entwickelt Automatisierung für bestehende Unternehmenssoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
     },
     hero: {
       h1: "KI für die Software, die Sie schon haben",
-      text: "Somicus ist die Schicht zwischen moderner KI und bestehender Unternehmenssoftware. Damit KI auch dort lesen, eintragen und Abläufe starten kann, wo eine Schnittstelle fehlt.",
+      text: "Somicus soll wiederkehrende Büroarbeit direkt in Ihrer bestehenden Software erledigen. Aufgaben kommen aus E-Mails, Dokumenten und anderen Tools, und Ihr Team gibt sie frei.",
       button: "Pilotpartner werden",
       link: "So funktioniert es",
       pilotLine: "Jetzt in der Pilotphase",
     },
     demo: {
       aria: "Interaktive Simulation",
-      ai: "KI-Assistent",
+      inbox: "Eingang im Betrieb",
       layer: "Somicus",
       software: "Ihre bestehende Software",
       ready: "Bereit",
@@ -114,26 +118,33 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       note: "Simulation zum Ausprobieren, mit erfundenen Daten. So soll Somicus arbeiten.",
       tasks: [
         {
-          label: "Auftrag anlegen",
-          prompt: "Lege für die Hausverwaltung Beispiel einen Serviceauftrag an. Therme ausgefallen, Musterstraße 12.",
-          log: ["Öffnet einen neuen Auftrag", "Findet den Kunden", "Trägt Adresse und Tätigkeit ein", "Speichert als Entwurf"],
-          reply: "Der Auftrag 2041 ist als Entwurf angelegt.",
+          kind: "create",
+          source: "E-Mail",
+          urgency: "Dringend",
+          urgent: true,
+          text: "Therme ausgefallen, Musterstraße 12. Bitte rasch um einen Termin.",
+          log: ["Erkennt einen Heizungsausfall", "Findet den Kunden", "Trägt den Auftrag ein", "Speichert als Entwurf"],
+          reply: "Auftrag 2041 ist als Entwurf angelegt und als dringend markiert.",
           confirm: "Auftrag 2041 freigeben?",
           done: "Auftrag 2041 ist freigegeben.",
         },
         {
-          label: "Daten abfragen",
-          prompt: "Welche Aufträge sind länger als 14 Tage offen?",
-          log: ["Öffnet die Auftragsliste", "Liest die Spalte Offen seit", "Vergleicht die Werte"],
-          reply: "Drei Aufträge sind länger als 14 Tage offen: 1987, 1992 und 2003.",
-        },
-        {
-          label: "Termin ändern",
-          prompt: "Verschiebe den Auftrag 1992 auf Mittwoch, 8 Uhr.",
-          log: ["Sucht den Auftrag 1992", "Öffnet das Feld Termin", "Bereitet den neuen Termin vor"],
+          kind: "move",
+          source: "Kundenformular",
+          urgency: "Heute",
+          text: "Bitte den Auftrag 1992 auf Mittwoch, 8 Uhr verschieben.",
+          log: ["Erkennt eine Terminänderung", "Findet den Auftrag 1992", "Bereitet den neuen Termin vor"],
           reply: "Der neue Termin ist vorbereitet.",
           confirm: "Termin auf Mittwoch, 8 Uhr ändern?",
           done: "Der Termin ist geändert.",
+        },
+        {
+          kind: "report",
+          source: "Kalender",
+          urgency: "Diese Woche",
+          text: "Jeden Freitag: Aufträge melden, die länger als 14 Tage offen sind.",
+          log: ["Öffnet die Auftragsliste", "Liest die Spalte Offen seit", "Stellt die Liste zusammen"],
+          reply: "Drei Aufträge sind länger als 14 Tage offen: 1987, 1992 und 2003.",
         },
       ],
       legacy: {
@@ -159,15 +170,15 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     mission: {
       h2: "Ihre Software kann bleiben",
-      text: "Viele Betriebe arbeiten seit Jahren mit Software, die zu ihnen passt. Moderne KI kommt an diese Programme oft nicht heran, weil eine passende Schnittstelle fehlt. Ein Systemwechsel ist teuer und dauert lange. Somicus soll beides verbinden.",
+      text: "Viele Betriebe arbeiten seit Jahren mit Software, die zu ihnen passt. Anfragen kommen aber per E-Mail, Telefon oder Dokument und werden von Hand übertragen, weil neue Tools an diese Programme oft nicht herankommen. Somicus soll diese Arbeit übernehmen und Ihr Team entlasten.",
       points: [
         {
           lead: "Ihr System bleibt führend",
           body: "Somicus ergänzt die vorhandene Software und ersetzt sie nicht.",
         },
         {
-          lead: "Offen für verschiedene KI",
-          body: "Der Kern ist nicht an ein einzelnes KI-Modell oder ein einzelnes Programm gebunden.",
+          lead: "Verbindet Ihre Tools",
+          body: "E-Mail, Kalender, Formulare und andere Programme sollen sich Schritt für Schritt anbinden lassen.",
         },
         {
           lead: "Ihr Team entscheidet",
@@ -176,9 +187,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     workflow: {
-      h2: "Ein Befehl für jede Software",
-      text: "Die KI sagt, was zu tun ist. Der passende Somicus-Adapter weiß, wo es in der jeweiligen Software steht.",
-      command: "Lege einen neuen Auftrag an",
+      h2: "Eine Aufgabe, jede Software",
+      text: "Somicus versteht die Aufgabe. Der passende Adapter weiß, wo sie in der jeweiligen Software erledigt wird.",
+      command: "Neuen Auftrag anlegen",
       layer: "Somicus übersetzt",
       note: "Die Programme und Daten sind erfunden und zeigen das geplante Prinzip.",
       examples: [
@@ -218,12 +229,12 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         {
           name: "Eingang",
           subtitle: "Input Layer",
-          job: "Nimmt Aufgaben von KI-Assistenten, aus E-Mails, Dokumenten und anderen Systemen an.",
+          job: "Nimmt Aufgaben aus E-Mails, Dokumenten, Formularen und anderen Tools an.",
         },
         {
           name: "Verständnis",
           subtitle: "Intelligence Layer",
-          job: "Versteht die Aufgabe und berücksichtigt die Regeln Ihres Betriebs.",
+          job: "Versteht die Aufgabe, schlägt eine Dringlichkeit vor und berücksichtigt die Regeln Ihres Betriebs.",
         },
         {
           name: "Ablauf",
@@ -244,15 +255,15 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       note: "Wenn es eine geeignete Schnittstelle gibt, nutzen wir sie. Wenn nicht, prüfen wir den Weg über die Bedienoberfläche.",
       ui: {
         inbox: [
-          { from: "KI-Assistent", text: "Lege einen Serviceauftrag an" },
+          { from: "Kundenformular", text: "Termin bitte verschieben" },
           { from: "E-Mail", text: "Therme ausgefallen, Musterstraße 12" },
           { from: "Dokument", text: "Bestellung.pdf" },
-          { from: "Anderes System", text: "Neuer Kunde wurde erfasst" },
+          { from: "Kalender", text: "Wöchentliche Auftragsliste" },
         ],
         facts: [
           { label: "Aufgabe", value: "Serviceauftrag anlegen" },
           { label: "Kunde", value: "Hausverwaltung Beispiel" },
-          { label: "Regel", value: "Heizungsausfall zuerst" },
+          { label: "Vorgeschlagene Dringlichkeit", value: "Hoch, Heizungsausfall" },
         ],
         missing: "Kontakt vor Ort fehlt",
         steps: ["Kunde suchen", "Auftrag öffnen", "Felder ausfüllen", "Als Entwurf speichern"],
@@ -293,7 +304,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       fitHeading: "Das passt gut, wenn Sie",
       fitItems: [
         "mit einer Branchensoftware unter Windows arbeiten",
-        "KI nutzen möchten, ohne das System zu wechseln",
+        "regelmäßig dieselben Angaben von Hand eintragen",
         "eine Person haben, die uns den Ablauf zeigen kann",
       ],
       stepsHeading: "So läuft es ab",
@@ -328,18 +339,18 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     meta: {
       title: "Somicus | Automation infrastructure for existing business software",
       description:
-        "Somicus is building the layer between modern AI and existing business software, without a system change. Now in the pilot phase.",
+        "Somicus is building automation for existing business software, without a system change. Now in the pilot phase.",
     },
     hero: {
       h1: "AI for the software you already have",
-      text: "Somicus is the layer between modern AI and existing business software. It is built so that AI can read, enter data and start workflows, even where an interface is missing.",
+      text: "Somicus should do recurring office work directly in your existing software. Tasks come from emails, documents and other tools, and your team approves them.",
       button: "Become a pilot partner",
       link: "How it works",
       pilotLine: "Now in the pilot phase",
     },
     demo: {
       aria: "Interactive simulation",
-      ai: "AI assistant",
+      inbox: "Incoming work",
       layer: "Somicus",
       software: "Your existing software",
       ready: "Ready",
@@ -349,26 +360,33 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       note: "A simulation to try out, with fictional data. This is how Somicus should work.",
       tasks: [
         {
-          label: "Create an order",
-          prompt: "Create a service order for Beispiel Property Management. The boiler at Musterstraße 12 has stopped working.",
-          log: ["Opens a new order", "Finds the client", "Enters the address and job", "Saves it as a draft"],
-          reply: "Order 2041 is saved as a draft.",
+          kind: "create",
+          source: "Email",
+          urgency: "Urgent",
+          urgent: true,
+          text: "The boiler at Musterstraße 12 has stopped working. Please send someone soon.",
+          log: ["Detects a heating failure", "Finds the client", "Enters the order", "Saves it as a draft"],
+          reply: "Order 2041 is saved as a draft and marked as urgent.",
           confirm: "Approve order 2041?",
           done: "Order 2041 is approved.",
         },
         {
-          label: "Look up data",
-          prompt: "Which orders have been open for more than 14 days?",
-          log: ["Opens the order list", "Reads the column Open for", "Compares the values"],
-          reply: "Three orders have been open for more than 14 days: 1987, 1992 and 2003.",
-        },
-        {
-          label: "Change a date",
-          prompt: "Move order 1992 to Wednesday, 8:00.",
-          log: ["Searches for order 1992", "Opens the date field", "Prepares the new date"],
+          kind: "move",
+          source: "Customer form",
+          urgency: "Today",
+          text: "Please move order 1992 to Wednesday, 8:00.",
+          log: ["Detects a date change", "Finds order 1992", "Prepares the new date"],
           reply: "The new date is prepared.",
           confirm: "Change the date to Wednesday, 8:00?",
           done: "The date is changed.",
+        },
+        {
+          kind: "report",
+          source: "Calendar",
+          urgency: "This week",
+          text: "Every Friday: report orders that have been open for more than 14 days.",
+          log: ["Opens the order list", "Reads the column Open for", "Puts the list together"],
+          reply: "Three orders have been open for more than 14 days: 1987, 1992 and 2003.",
         },
       ],
       legacy: {
@@ -394,15 +412,15 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     mission: {
       h2: "Keep the software you have",
-      text: "Many businesses have used the same software for years because it fits them. Modern AI often cannot reach these programs, because a suitable interface is missing. A system change is expensive and takes a long time. Somicus should connect the two.",
+      text: "Many businesses have used the same software for years because it fits them. But requests arrive by email, phone or document and are typed in by hand, because new tools often cannot reach these programs. Somicus should take over this work and give your team more time.",
       points: [
         {
           lead: "Your system stays in charge",
           body: "Somicus adds to your current software and does not replace it.",
         },
         {
-          lead: "Open to different AI",
-          body: "The core is not tied to a single AI model or a single program.",
+          lead: "Connects your tools",
+          body: "Email, calendar, forms and other programs should be connected step by step.",
         },
         {
           lead: "Your team decides",
@@ -411,8 +429,8 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     workflow: {
-      h2: "One command for any software",
-      text: "The AI says what to do. The right Somicus adapter knows where to find it in each software.",
+      h2: "One task, any software",
+      text: "Somicus understands the task. The right adapter knows where to do it in each software.",
       command: "Create a new order",
       layer: "Somicus translates",
       note: "The programs and data are fictional and show the planned principle.",
@@ -452,11 +470,11 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       blocks: [
         {
           name: "Input Layer",
-          job: "Receives tasks from AI assistants, emails, documents and other systems.",
+          job: "Receives tasks from emails, documents, forms and other tools.",
         },
         {
           name: "Intelligence Layer",
-          job: "Understands the task and follows the rules of your business.",
+          job: "Understands the task, suggests how urgent it is and follows the rules of your business.",
         },
         { name: "Workflow Engine", job: "Decides which steps are needed, and in which order." },
         {
@@ -471,15 +489,15 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       note: "If a suitable interface exists, we use it. If not, we check whether we can work through the user interface.",
       ui: {
         inbox: [
-          { from: "AI assistant", text: "Create a service order" },
+          { from: "Customer form", text: "Please change the date" },
           { from: "Email", text: "Boiler not working, Musterstraße 12" },
           { from: "Document", text: "Order.pdf" },
-          { from: "Other system", text: "A new client was added" },
+          { from: "Calendar", text: "Weekly order list" },
         ],
         facts: [
           { label: "Task", value: "Create service order" },
           { label: "Client", value: "Beispiel Property Mgmt" },
-          { label: "Rule", value: "Heating failures first" },
+          { label: "Suggested urgency", value: "High, heating failure" },
         ],
         missing: "On-site contact is missing",
         steps: ["Find the client", "Open an order", "Fill in the fields", "Save as a draft"],
@@ -520,7 +538,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       fitHeading: "It is a good fit if you",
       fitItems: [
         "use industry software on Windows",
-        "want to use AI without a system change",
+        "often enter the same kind of details by hand",
         "have someone who can show us the workflow",
       ],
       stepsHeading: "How it works",

@@ -29,7 +29,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
             >
               {copy.hero.h1}
             </h1>
-            <p className="mx-auto mt-5 max-w-[40em] text-[1.1875rem] leading-[1.45] text-pretty sm:text-[1.3125rem]">
+            <p className="mx-auto mt-5 max-w-[40em] text-[1.1875rem] leading-[1.45] text-balance sm:text-[1.3125rem]">
               {copy.hero.text}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[1.0625rem] font-medium">
