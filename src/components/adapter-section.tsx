@@ -91,7 +91,6 @@ export function AdapterSection({ copy }: { copy: LandingCopy["workflow"] }) {
               </div>
             ))}
           </div>
-          <p className="mt-8 text-center text-[0.9375rem]">{copy.note}</p>
         </div>
       </div>
     </section>

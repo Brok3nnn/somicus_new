@@ -58,7 +58,6 @@ export interface LandingCopy {
     text: string;
     command: string;
     layer: string;
-    note: string;
     examples: AdapterExample[];
   };
   engine: {
@@ -191,7 +190,6 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       text: "Somicus versteht die Aufgabe. Der passende Adapter weiß, wo sie in der jeweiligen Software erledigt wird.",
       command: "Neuen Auftrag anlegen",
       layer: "Somicus übersetzt",
-      note: "Die Programme und Daten sind erfunden und zeigen das geplante Prinzip.",
       examples: [
         {
           trade: "Handwerk",
@@ -433,7 +431,6 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       text: "Somicus understands the task. The right adapter knows where to do it in each software.",
       command: "Create a new order",
       layer: "Somicus translates",
-      note: "The programs and data are fictional and show the planned principle.",
       examples: [
         {
           trade: "Trades",
