@@ -108,7 +108,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
             </Seen>
 
             <div className="mt-4 rounded-[32px] relative overflow-hidden bg-violet p-5 pt-8 text-white sm:p-12">
-              <PilotContact copy={copy.pilot.contact} locale={locale} />
+              <PilotContact copy={copy.pilot.contact} />
             </div>
           </div>
         </section>

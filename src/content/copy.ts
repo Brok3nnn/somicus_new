@@ -40,19 +40,16 @@ export interface LandingCopy {
       | "hint"
       | "direct"
       | "name"
-      | "email"
       | "software"
       | "optional"
       | "task"
       | "privacy"
-      | "privacyLink"
       | "button"
-      | "sending"
-      | "sentTitle"
-      | "sentText"
       | "mailTitle"
       | "mailText"
       | "mailButton"
+      | "copyButton"
+      | "copied"
       | "mailSubject",
       string
     >;
@@ -188,19 +185,16 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         hint: "Welche Aufgabe kostet Sie im Alltag viel Zeit?",
         direct: "Oder schreiben Sie uns direkt:",
         name: "Name",
-        email: "E‑Mail",
         software: "Welche Software nutzen Sie?",
         optional: "freiwillig",
         task: "Um welche Aufgabe geht es?",
-        privacy: "Bitte schicken Sie noch keine Kundendaten mit. Wie wir Ihre Angaben verwenden, steht im",
-        privacyLink: "Datenschutz",
-        button: "Gespräch anfragen",
-        sending: "Wird gesendet",
-        sentTitle: "Danke, Ihre Anfrage ist da",
-        sentText: "Wir melden uns per E‑Mail bei Ihnen.",
-        mailTitle: "Bitte noch per E‑Mail absenden",
-        mailText: "Das Formular konnte Ihre Anfrage gerade nicht zustellen. Wir haben Ihre Angaben in eine fertige E‑Mail übernommen.",
+        privacy: "Daraus entsteht eine fertige E‑Mail in Ihrem E‑Mail-Programm. Gesendet wird erst, wenn Sie sie abschicken. Bitte noch keine Kundendaten angeben.",
+        button: "E‑Mail vorbereiten",
+        mailTitle: "Ihre E‑Mail ist vorbereitet",
+        mailText: "Bitte schicken Sie sie noch ab. Falls sich nichts geöffnet hat, kopieren Sie den Text und senden Sie ihn an eine unserer Adressen.",
         mailButton: "E‑Mail öffnen",
+        copyButton: "Text kopieren",
+        copied: "Kopiert",
         mailSubject: "Pilotanfrage Somicus",
       },
     },
@@ -327,19 +321,16 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         hint: "Which task takes up a lot of your time?",
         direct: "Or write to us directly:",
         name: "Name",
-        email: "Email",
         software: "Which software do you use?",
         optional: "optional",
         task: "Which task is it about?",
-        privacy: "Please do not send any customer data yet. How we use your details is explained in our",
-        privacyLink: "privacy policy",
-        button: "Request a call",
-        sending: "Sending",
-        sentTitle: "Thank you, we have your request",
-        sentText: "We will reply to you by email.",
-        mailTitle: "Please send it by email",
-        mailText: "The form could not deliver your request just now. We have put your details into a ready email.",
+        privacy: "This creates a ready email in your email program. Nothing is sent until you send it. Please do not include any customer data yet.",
+        button: "Prepare email",
+        mailTitle: "Your email is ready",
+        mailText: "Please send it now. If nothing opened, copy the text and send it to one of our addresses.",
         mailButton: "Open email",
+        copyButton: "Copy text",
+        copied: "Copied",
         mailSubject: "Somicus pilot request",
       },
     },
