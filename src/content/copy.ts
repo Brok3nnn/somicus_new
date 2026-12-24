@@ -99,7 +99,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     hero: {
       h1: "KI für die Software, die Sie schon haben",
-      text: "Somicus soll wiederkehrende Büroarbeit direkt in Ihrer bestehenden Software erledigen. Aufgaben kommen aus E-Mails, Dokumenten und anderen Tools, und Ihr Team gibt sie frei.",
+      text: "Somicus soll wiederkehrende Büroarbeit direkt in Ihrer bestehenden Software erledigen. Aufgaben kommen aus E‑Mails, Dokumenten und anderen Tools, und Ihr Team gibt sie frei.",
       button: "Pilotpartner werden",
       link: "So funktioniert es",
       pilotLine: "Jetzt in der Pilotphase",
@@ -117,7 +117,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       tasks: [
         {
           kind: "create",
-          source: "E-Mail",
+          source: "E‑Mail",
           urgency: "Dringend",
           urgent: true,
           text: "Therme ausgefallen, Musterstraße 12. Bitte rasch um einen Termin.",
@@ -168,7 +168,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     mission: {
       h2: "Ihre Software kann bleiben",
-      text: "Viele Betriebe arbeiten seit Jahren mit Software, die zu ihnen passt. Anfragen kommen aber per E-Mail, Telefon oder Dokument und werden von Hand übertragen, weil neue Tools an diese Programme oft nicht herankommen. Somicus soll diese Arbeit übernehmen und Ihr Team entlasten.",
+      text: "Viele Betriebe arbeiten seit Jahren mit Software, die zu ihnen passt. Anfragen kommen aber per E‑Mail, Telefon oder Dokument und werden von Hand übertragen, weil neue Tools an diese Programme oft nicht herankommen. Somicus soll diese Arbeit übernehmen und Ihr Team entlasten.",
       points: [
         {
           lead: "Ihr System bleibt führend",
@@ -176,7 +176,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         },
         {
           lead: "Verbindet Ihre Tools",
-          body: "E-Mail, Kalender, Formulare und andere Programme sollen sich Schritt für Schritt anbinden lassen.",
+          body: "E‑Mail, Kalender, Formulare und andere Programme sollen sich Schritt für Schritt anbinden lassen.",
         },
         {
           lead: "Ihr Team entscheidet",
@@ -226,7 +226,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         {
           name: "Eingang",
           subtitle: "Input Layer",
-          job: "Nimmt Aufgaben aus E-Mails, Dokumenten, Formularen und anderen Tools an.",
+          job: "Nimmt Aufgaben aus E‑Mails, Dokumenten, Formularen und anderen Tools an.",
         },
         {
           name: "Verständnis",
@@ -253,7 +253,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ui: {
         inbox: [
           { from: "Kundenformular", text: "Termin bitte verschieben" },
-          { from: "E-Mail", text: "Therme ausgefallen, Musterstraße 12" },
+          { from: "E‑Mail", text: "Therme ausgefallen, Musterstraße 12" },
           { from: "Dokument", text: "Bestellung.pdf" },
           { from: "Kalender", text: "Wöchentliche Auftragsliste" },
         ],

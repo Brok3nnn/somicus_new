@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/site";
 import { AdapterSection } from "@/components/adapter-section";
 import { EngineSection } from "@/components/engine-section";
 import { HeroDemo } from "@/components/hero-demo";
+import { HeroHeading } from "@/components/hero-heading";
 import { MissionSection } from "@/components/mission-section";
 import { PilotContact } from "@/components/pilot-contact";
 import { Seen } from "@/components/seen";
@@ -22,16 +23,11 @@ export function LandingPage({ locale }: { locale: Locale }) {
       <main id="main-content">
         <section id="top" aria-labelledby="hero-heading" className="px-3 pt-24 pb-8 sm:px-6 sm:pt-26">
           <div className="mx-auto max-w-[62rem] px-2 text-center">
-            <h1
-              id="hero-heading"
-              className="text-[clamp(2.375rem,1.3rem+4.4vw,5rem)] leading-[1.03] font-semibold tracking-[-0.042em] text-balance text-ink"
-            >
-              {copy.hero.h1}
-            </h1>
-            <p className="mx-auto mt-5 max-w-[40em] text-[1.1875rem] leading-[1.45] text-balance sm:text-[1.3125rem]">
+            <HeroHeading text={copy.hero.h1} />
+            <p className="hero-in mx-auto mt-5 max-w-[40em] text-[1.1875rem] leading-[1.45] text-balance sm:text-[1.3125rem]" style={{ "--i": 9 } as CSSProperties}>
               {copy.hero.text}
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[1.0625rem] font-medium">
+            <div className="hero-in mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-[1.0625rem] font-medium" style={{ "--i": 11 } as CSSProperties}>
               <a
                 href="#pilot"
                 className="inline-flex min-h-[50px] items-center rounded-full bg-violet px-7 text-white transition-colors duration-150 hover:bg-[#5c31bd]"
@@ -44,7 +40,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
               <span className="w-full text-[1rem] font-normal md:w-auto">{copy.hero.pilotLine}</span>
             </div>
           </div>
-          <div className="mt-9">
+          <div className="hero-stage mt-9">
             <HeroDemo copy={copy.demo} />
           </div>
         </section>

@@ -153,7 +153,7 @@ export function HeroDemo({ copy }: { copy: LandingCopy["demo"] }) {
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        playRef.current(0);
+        window.setTimeout(() => playRef.current(0), 900);
       },
       { threshold: 0.2 },
     );

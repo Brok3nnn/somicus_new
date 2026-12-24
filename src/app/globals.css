@@ -56,6 +56,41 @@ body {
   opacity: clamp(0.16, calc(var(--s, 1) * var(--n) - var(--i)), 1);
 }
 
+/* Opening: words, then brackets, then text, buttons and simulation. Runs once on load. */
+.hero-in {
+  animation: hero-in 800ms var(--ease) calc(var(--i) * 70ms) both;
+}
+
+.hero-corner {
+  animation: hero-corner 750ms var(--ease) 850ms both;
+}
+
+.hero-stage {
+  animation: hero-stage 1000ms var(--ease) 900ms both;
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(10px);
+  }
+}
+
+@keyframes hero-corner {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--dx) * 0.4em), calc(var(--dy) * 0.4em));
+  }
+}
+
+@keyframes hero-stage {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+
 /* The simulation grows into place while scrolling */
 .stage {
   transform: scale(calc(0.94 + var(--p, 1) * 0.06));
@@ -119,6 +154,9 @@ body {
   html {
     scroll-behavior: auto;
   }
+  .hero-in,
+  .hero-corner,
+  .hero-stage,
   .stage,
   .rise,
   .word,
