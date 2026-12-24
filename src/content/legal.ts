@@ -43,7 +43,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
         },
         {
           heading: "Kontaktanfragen & Rechte",
-          body: "Wenn Sie uns per E-Mail schreiben, verarbeiten wir Ihre Angaben ausschließlich zur Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. b/f DSGVO). Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch sowie Beschwerde bei der Österreichischen Datenschutzbehörde (www.dsb.gv.at).",
+          body: "Wenn Sie uns per E-Mail oder über das Formular schreiben, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, genutzte Software und Beschreibung der Aufgabe) ausschließlich zur Bearbeitung Ihrer Anfrage (Art. 6 Abs. 1 lit. b/f DSGVO). Formularanfragen werden über Vercel übertragen und mit dem Versanddienst Brevo (Frankreich) an unser Postfach zugestellt. Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch sowie Beschwerde bei der Österreichischen Datenschutzbehörde (www.dsb.gv.at).",
         },
       ],
     },
@@ -83,7 +83,7 @@ export const LEGAL_DOCS: Record<Locale, Record<"imprint" | "privacy", LegalDocum
         },
         {
           heading: "Inquiries & Rights",
-          body: "When you write to us by email, we process your details solely to handle your inquiry (Art. 6(1)(b)/(f) GDPR). You have rights of access, rectification, erasure, restriction, objection, and complaint with the Austrian Data Protection Authority (www.dsb.gv.at).",
+          body: "When you write to us by email or through the form, we process your details (name, email address, software used and description of the task) solely to handle your inquiry (Art. 6(1)(b)/(f) GDPR). Form requests are transmitted via Vercel and delivered to our mailbox by the email service Brevo (France). You have rights of access, rectification, erasure, restriction, objection, and complaint with the Austrian Data Protection Authority (www.dsb.gv.at).",
         },
       ],
     },

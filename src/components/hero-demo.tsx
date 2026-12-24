@@ -52,6 +52,8 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
 
   const example = copy.examples[trade] ?? copy.examples[0];
   const { program, mail } = example;
+  /** Shared texts say "order", some programs call it something else */
+  const named = (text: string) => text.replace(copy.record, example.record ?? copy.record);
   const { review } = copy;
 
   const go = (next: number) => {
@@ -170,7 +172,7 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
                 go(0);
               }}
               className={clsx(
-                "min-h-[44px] rounded-full px-4 text-[1rem] font-medium transition-colors duration-200",
+                "min-h-[44px] rounded-full px-4 text-[1rem] font-medium transition-colors duration-200 max-sm:last:col-span-2",
                 i === trade ? "bg-ink text-white" : "bg-fog text-ink hover:bg-lilac",
               )}
             >
@@ -287,13 +289,13 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
 
           {/* 5 Approve */}
           <MacWindow
-            title={decision === "open" ? review.title : program.title}
+            title={decision === "open" ? named(review.title) : program.title}
             show={scene === REVIEW}
             className={clsx(
               "inset-x-3 mx-auto",
               decision === "open" ? "bottom-3 max-w-[620px]" : "max-w-[440px]",
-              // The planned visit at the bottom stays visible
-              decision !== "open" && (program.kind === "service" ? "top-[172px] sm:top-[122px]" : "bottom-3"),
+              // The visit or letters at the bottom stay visible
+              decision !== "open" && (program.kind === "service" || program.kind === "property" ? "top-[172px] sm:top-[122px]" : "bottom-3"),
             )}
           >
             {decision === "open" ? (
@@ -336,7 +338,7 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
             ) : (
               <div className="p-5 text-center" role="status">
                 <p className="text-[1.125rem] font-semibold text-ink">
-                  {decision === "approved" ? review.approvedText : review.discardedText}
+                  {decision === "approved" ? named(review.approvedText) : review.discardedText}
                 </p>
                 <button
                   type="button"

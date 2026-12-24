@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
-import type { BoardProgram, DemoExample, Plan, ServiceProgram, WorkshopProgram, YardProgram } from "@/content/demo";
+import type { BoardProgram, DemoExample, Plan, PropertyProgram, ServiceProgram, WorkshopProgram, YardProgram } from "@/content/demo";
 
 /** What Somicus is doing in the program right now. */
 export interface ProgramState {
@@ -467,6 +467,90 @@ function Workshop({ program: p, state }: Props<WorkshopProgram>) {
   );
 }
 
+/** Property manager: buildings and units as a tree, cases next to it, letters below. */
+function Property({ program: p, state, saveLabel }: Props<PropertyProgram>) {
+  const button = (pressed: boolean) =>
+    clsx("inline-block rounded-[2px] border border-[#5f8a86] px-3 py-0.5", pressed ? "bg-[#9cc7c2]" : "bg-gradient-to-b from-white to-[#cfe3e0]");
+  const busy = state.open || state.saved;
+  return (
+    <div className={clsx(frame, "border-2 border-[#2c6e69] bg-[#dcebe9] font-[Verdana,Tahoma,sans-serif] text-[12px] sm:text-[13px]")}>
+      <div className="flex items-center justify-between bg-[#2c6e69] py-1 pr-1.5 pl-2 font-bold text-white">
+        <span>{p.title}</span>
+        <Controls className="border border-white/60 text-white" />
+      </div>
+      <div className="flex items-center gap-1 overflow-hidden border-b border-[#8fb5b1] px-1.5 py-1.5 whitespace-nowrap">
+        <span data-target="new" className={button(state.pressed === "new")}>
+          {p.tools[0]}
+        </span>
+        {p.tools.slice(1).map((t, i) => (
+          <span key={t} className={clsx("px-2 py-0.5", i > 0 && "hidden sm:inline")}>
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="flex min-h-0 flex-1">
+        <div className="hidden w-[216px] shrink-0 border-r border-[#8fb5b1] bg-white sm:block">
+          <p className="bg-[#b9d6d3] px-2 py-1 font-bold">{p.treeTitle}</p>
+          {p.houses.map((house, h) => (
+            <div key={house.name}>
+              <p className="flex items-center gap-1.5 px-2 pt-1.5">
+                <span className="w-3 text-[10px]">{house.units.length ? "▼" : "▶"}</span>
+                <Glyph name="folder" color="#8a6a1c" fill="#ffe08a" size={15} />
+                {house.name}
+              </p>
+              {house.units.map(([unit, tenant], u) => {
+                const mine = busy && p.found[0] === h && p.found[1] === u;
+                return (
+                  <p key={unit} className={clsx("mt-0.5 ml-[21px] flex gap-3 border-l border-dotted border-[#8fb5b1] py-0.5 pl-4", mine && "bg-[#ffe08a] font-bold")}>
+                    <span className="w-[52px]">{unit}</span>
+                    {tenant}
+                  </p>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {state.open ? (
+            <div className="grid flex-1 content-start gap-1.5 p-3 sm:gap-2 sm:px-5">
+              <p className="font-bold">{p.form}</p>
+              <Fields fields={p.fields} state={state} box="border border-[#5f8a86] bg-white" grid="grid-cols-[84px_minmax(0,1fr)] sm:max-w-[440px]" />
+              <span className="sm:max-w-[440px] sm:text-right">
+                <span data-target="save" className={button(state.pressed === "save")}>
+                  {saveLabel}
+                </span>
+              </span>
+            </div>
+          ) : (
+            <div className="flex-1 bg-white">
+              <Table columns={p.columns} widths={["w-[15%] sm:w-[12%]", "w-[31%]", "w-[30%]", "w-[24%] sm:w-[27%]"]} rows={p.rows} newRow={p.newRow} state={state} head="bg-[#b9d6d3]" line="border-[#d5e6e4]" />
+            </div>
+          )}
+          <div className="border-t border-[#8fb5b1] bg-[#f4f9f8]">
+            <p className="bg-[#b9d6d3] px-2 py-1 font-bold">{p.lettersTitle}</p>
+            <div data-target="result" className="min-h-[56px]">
+              {p.letters.map(([to, text], i) => (
+                <p
+                  key={to}
+                  className={clsx(
+                    "grid grid-cols-[92px_minmax(0,1fr)] border-b border-[#d5e6e4] px-2 py-1 transition-[opacity,transform,background-color] duration-300 sm:grid-cols-[110px_minmax(0,1fr)_84px]",
+                    state.placed ? "bg-mid font-bold opacity-100" : "translate-y-2 opacity-0",
+                  )}
+                  style={{ transitionDelay: state.placed ? `${i * 180}ms` : "0ms" }}
+                >
+                  <span className="truncate">{to}</span>
+                  <span className="truncate">{text}</span>
+                  <span className="hidden sm:block">{state.status}</span>
+                </p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function OldProgram({ program, state, saveLabel }: { program: DemoExample["program"]; state: ProgramState; saveLabel: string }): ReactNode {
   switch (program.kind) {
     case "service":
@@ -475,6 +559,8 @@ export function OldProgram({ program, state, saveLabel }: { program: DemoExample
       return <Board program={program} state={state} saveLabel={saveLabel} />;
     case "yard":
       return <Yard program={program} state={state} saveLabel={saveLabel} />;
+    case "property":
+      return <Property program={program} state={state} saveLabel={saveLabel} />;
     case "workshop":
       return <Workshop program={program} state={state} saveLabel={saveLabel} />;
   }

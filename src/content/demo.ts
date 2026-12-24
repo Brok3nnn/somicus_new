@@ -23,7 +23,7 @@ interface OrderList {
   newRow: string[];
 }
 
-/** Four invented programs, each built like the software that is typical for its trade. */
+/** Five invented programs, each built like the software that is typical for its trade. */
 export interface ServiceProgram extends ProgramBase, OrderList {
   kind: "service";
   tabs: string[];
@@ -49,6 +49,17 @@ export interface YardProgram extends ProgramBase, OrderList {
   reserved: number;
 }
 
+export interface PropertyProgram extends ProgramBase, OrderList {
+  kind: "property";
+  tools: string[];
+  treeTitle: string;
+  houses: { name: string; units: [string, string][] }[];
+  /** House and unit of the message */
+  found: [number, number];
+  lettersTitle: string;
+  letters: [string, string][];
+}
+
 export interface WorkshopProgram extends ProgramBase {
   kind: "workshop";
   tabs: string[];
@@ -69,7 +80,9 @@ export interface DemoExample {
   /** Plain and marked parts take turns, starting with a plain one. */
   mail: { from: string; subject: string; body: string[] };
   match: { label: string; value: string; note: string; open?: boolean }[];
-  program: ServiceProgram | BoardProgram | YardProgram | WorkshopProgram;
+  program: ServiceProgram | BoardProgram | YardProgram | WorkshopProgram | PropertyProgram;
+  /** How this program calls the new record, if not an order */
+  record?: string;
   review: { source: string; entry: string; open?: boolean }[];
 }
 
@@ -80,6 +93,8 @@ export interface DemoCopy {
   inboxTitle: string;
   matchTitle: string;
   save: string;
+  /** The new record in the shared texts */
+  record: string;
   draft: string;
   approved: string;
   review: {
@@ -119,6 +134,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
     inboxTitle: "Eingang",
     matchTitle: "Somicus gleicht ab",
     save: "Speichern",
+    record: "Auftrag 2041",
     draft: "Entwurf",
     approved: "Freigegeben",
     review: {
@@ -186,6 +202,69 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["Therme ausgefallen", "Therme prüfen"],
           ["keine Heizung", "Heute 14 Uhr, Monteur 2"],
           ["Kein Kontakt genannt", "Kontakt offen"],
+        ]),
+      },
+      {
+        trade: "Hausverwaltung",
+        enter: "Somicus legt den Vorgang an und bereitet Auftrag und Antwort vor.",
+        record: "Vorgang 2041",
+        inbox: inbox([
+          ["E‑Mail", "Frage zur Betriebskostenabrechnung", "Diese Woche", 2],
+          ["Telefonnotiz", "Neuer Schlüssel für Top 3", "Heute", 1],
+          ["E‑Mail", "Wasser tropft von der Decke", "Dringend", 0],
+        ]),
+        mail: {
+          from: "Anna Muster",
+          subject: "Wasserschaden",
+          body: ["Ich wohne im ", "Beispielweg 8, Top 7", ". Seit gestern ", "tropft Wasser", " von der ", "Decke im Bad", ". Können Sie bitte jemanden schicken?"],
+        },
+        match: matches([
+          ["Mieterin", "Anna Muster", "Gefunden in Top 7"],
+          ["Objekt", "Beispielweg 8", "Gehört zu Ihrem Bestand"],
+          ["Schaden", "Wasser im Bad", "Kein offener Vorgang dazu"],
+          ["Dringlichkeit", "Hoch", "Vorschlag, weil es noch tropft"],
+          ["Foto vom Schaden", "Fehlt", "Rückfrage wird vorbereitet"],
+        ]),
+        program: {
+          kind: "property",
+          title: "Hausverwaltung",
+          tools: ["Neuer Vorgang", "Stammdaten", "Vorschreibung", "Abrechnung", "Dokumente"],
+          treeTitle: "Objekte",
+          houses: [
+            { name: "Musterplatz 3", units: [] },
+            {
+              name: "Beispielweg 8",
+              units: [
+                ["Top 5", "Beispiel"],
+                ["Top 6", "Leer"],
+                ["Top 7", "Muster"],
+                ["Top 8", "Beispiel"],
+              ],
+            },
+            { name: "Mustergasse 21", units: [] },
+          ],
+          found: [1, 2],
+          columns: ["Nr.", "Objekt", "Vorgang", "Status"],
+          rows: [
+            ["1987", "Musterplatz 3", "Lift steht", "In Arbeit"],
+            ["1992", "Mustergasse 21", "Mieterwechsel", "Offen"],
+            ["2003", "Beispielweg 8", "Licht im Hof", "Beauftragt"],
+          ],
+          newRow: ["2041", "Beispielweg 8", "Wasserschaden"],
+          form: "Neuer Vorgang",
+          fields: pairs([["Objekt", "Beispielweg 8, Top 7"], ["Mieterin", "Anna Muster"], ["Schaden", "Wasser im Bad"], ["Priorität", "Hoch"], ["Foto", "offen"]]),
+          lettersTitle: "Schreiben zum Vorgang",
+          letters: [
+            ["Installateur", "Auftrag: Wasserschaden prüfen"],
+            ["Anna Muster", "Antwort mit Bitte um ein Foto"],
+          ],
+        },
+        review: checks([
+          ["Anna Muster", "Mieterin, Top 7"],
+          ["Beispielweg 8, Top 7", "Beispielweg 8, Top 7"],
+          ["tropft Wasser", "Priorität hoch"],
+          ["Decke im Bad", "Auftrag an Installateur"],
+          ["Kein Foto dabei", "Rückfrage vorbereitet"],
         ]),
       },
       {
@@ -359,6 +438,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
     inboxTitle: "Inbox",
     matchTitle: "Somicus compares",
     save: "Save",
+    record: "Order 2041",
     draft: "Draft",
     approved: "Approved",
     review: {
@@ -426,6 +506,69 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["boiler stopped working", "Check boiler"],
           ["no heating", "Today 14:00, technician 2"],
           ["No contact given", "Contact open"],
+        ]),
+      },
+      {
+        trade: "Property",
+        enter: "Somicus creates the case and prepares the work order and the reply.",
+        record: "Case 2041",
+        inbox: inbox([
+          ["Email", "Question about the service charges", "This week", 2],
+          ["Phone note", "New key for unit 3", "Today", 1],
+          ["Email", "Water is dripping from the ceiling", "Urgent", 0],
+        ]),
+        mail: {
+          from: "Anna Muster",
+          subject: "Water damage",
+          body: ["I live at ", "Beispielweg 8, unit 7", ". Since yesterday, ", "water is dripping", " from the ", "bathroom ceiling", ". Can you please send someone?"],
+        },
+        match: matches([
+          ["Tenant", "Anna Muster", "Found in unit 7"],
+          ["Building", "Beispielweg 8", "One of your buildings"],
+          ["Damage", "Water in the bathroom", "No open case for this"],
+          ["Urgency", "High", "Suggested, still dripping"],
+          ["Photo of the damage", "Missing", "A question is prepared"],
+        ]),
+        program: {
+          kind: "property",
+          title: "Property management",
+          tools: ["New case", "Records", "Rent", "Accounts", "Documents"],
+          treeTitle: "Buildings",
+          houses: [
+            { name: "Musterplatz 3", units: [] },
+            {
+              name: "Beispielweg 8",
+              units: [
+                ["Unit 5", "Beispiel"],
+                ["Unit 6", "Empty"],
+                ["Unit 7", "Muster"],
+                ["Unit 8", "Beispiel"],
+              ],
+            },
+            { name: "Mustergasse 21", units: [] },
+          ],
+          found: [1, 2],
+          columns: ["No.", "Building", "Case", "Status"],
+          rows: [
+            ["1987", "Musterplatz 3", "Lift not working", "In progress"],
+            ["1992", "Mustergasse 21", "Change of tenant", "Open"],
+            ["2003", "Beispielweg 8", "Yard light", "Ordered"],
+          ],
+          newRow: ["2041", "Beispielweg 8", "Water damage"],
+          form: "New case",
+          fields: pairs([["Building", "Beispielweg 8, unit 7"], ["Tenant", "Anna Muster"], ["Damage", "Water in bathroom"], ["Priority", "High"], ["Photo", "open"]]),
+          lettersTitle: "Letters for the case",
+          letters: [
+            ["Plumber", "Work order: check water damage"],
+            ["Anna Muster", "Reply asking for a photo"],
+          ],
+        },
+        review: checks([
+          ["Anna Muster", "Tenant, unit 7"],
+          ["Beispielweg 8, unit 7", "Beispielweg 8, unit 7"],
+          ["water is dripping", "High priority"],
+          ["bathroom ceiling", "Work order for plumber"],
+          ["No photo included", "Question prepared"],
         ]),
       },
       {

@@ -1,10 +1,5 @@
 import type { Locale } from "@/lib/site";
 
-export interface EngineBlock {
-  name: string;
-  job: string;
-}
-
 export interface LandingCopy {
   meta: { title: string; description: string };
   hero: { h1: string; text: string; button: string; link: string; pilotLine: string };
@@ -26,20 +21,12 @@ export interface LandingCopy {
   engine: {
     h2: string;
     text: string;
-    blocks: EngineBlock[];
-    note: string;
-    ui: {
-      inbox: { from: string; text: string }[];
-      facts: { label: string; value: string }[];
-      missing: string;
-      steps: string[];
-      paths: string[];
-      pathNote: string;
-      confirmTitle: string;
-      confirmText: string;
-      confirmNo: string;
-      confirmYes: string;
-    };
+    pathsTitle: string;
+    /** From the best way to the last one */
+    paths: { name: string; when: string; body: string }[];
+    rulesTitle: string;
+    rulesText: string;
+    rules: string[];
   };
   security: { h2: string; text: string; points: { lead: string; body: string }[] };
   pilot: {
@@ -49,7 +36,26 @@ export interface LandingCopy {
     fitItems: string[];
     stepsHeading: string;
     steps: { lead: string; body: string }[];
-    contact: { hint: string; button: string; mailSubject: string; mailBody: string };
+    contact: Record<
+      | "hint"
+      | "direct"
+      | "name"
+      | "email"
+      | "software"
+      | "optional"
+      | "task"
+      | "privacy"
+      | "privacyLink"
+      | "button"
+      | "sending"
+      | "sentTitle"
+      | "sentText"
+      | "mailTitle"
+      | "mailText"
+      | "mailButton"
+      | "mailSubject",
+      string
+    >;
   };
 }
 
@@ -57,8 +63,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
   de: {
     meta: {
       title: "Somicus | Automatisierungsinfrastruktur für bestehende Unternehmenssoftware",
-      description:
-        "Somicus entwickelt Automatisierung für bestehende Unternehmenssoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
+      description: "Somicus entwickelt Automatisierung für bestehende Unternehmenssoftware, ohne Systemwechsel. Jetzt in der Pilotphase.",
     },
     hero: {
       h1: "KI für die Software, die Sie schon haben",
@@ -104,52 +109,22 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       note: "Ihre Software bleibt dieselbe. Ob sie für Somicus geeignet ist, prüfen wir vorab.",
     },
     engine: {
-      h2: "Fünf Bausteine, ein klarer Ablauf",
-      text: "So wird aus einer Nachricht ein geprüfter Eintrag in Ihrer Software.",
-      blocks: [
-        {
-          name: "Eingang",
-          job: "Nimmt Aufgaben aus E‑Mails, Dokumenten, Formularen und anderen Tools an.",
-        },
-        {
-          name: "Verständnis",
-          job: "Versteht die Aufgabe, schlägt eine Dringlichkeit vor und berücksichtigt die Regeln Ihres Betriebs.",
-        },
-        {
-          name: "Ablauf",
-          job: "Legt fest, welche Schritte in welcher Reihenfolge nötig sind.",
-        },
-        {
-          name: "Ausführung",
-          job: "Trägt die Angaben in Ihre Software ein, über eine direkte Anbindung, einen Import oder wie ein Mensch am Bildschirm.",
-        },
-        {
-          name: "Kontrolle",
-          job: "Zeigt, was sich ändern soll, und hält offene Fragen fest. Ihr Team gibt frei.",
-        },
+      h2: "So kommt Somicus in Ihre Software",
+      text: "Nicht jedes Programm lässt sich gleich anbinden. Deshalb prüfen wir vorab, was bei Ihnen möglich ist, und sagen es Ihnen offen.",
+      pathsTitle: "Der zuverlässigste Weg zuerst",
+      paths: [
+        { name: "Anbindung", when: "Am liebsten", body: "Ihr Programm nimmt Daten direkt an." },
+        { name: "Import", when: "Sonst", body: "Ihr Programm liest eine Datei ein, die Somicus vorbereitet." },
+        { name: "Bildschirm", when: "Wenn beides fehlt", body: "Somicus bedient Ihr Programm wie ein Mensch, mit Maus und Tastatur." },
       ],
-      note: "Hat Ihre Software eine direkte Anbindung, nutzen wir sie. Wenn nicht, prüfen wir, ob Somicus sie wie ein Mensch am Bildschirm bedienen kann.",
-      ui: {
-        inbox: [
-          { from: "Kundenformular", text: "Termin bitte verschieben" },
-          { from: "E‑Mail", text: "Therme ausgefallen, Musterstraße 12" },
-          { from: "Dokument", text: "Bestellung.pdf" },
-          { from: "Kalender", text: "Wöchentliche Auftragsliste" },
-        ],
-        facts: [
-          { label: "Aufgabe", value: "Serviceauftrag anlegen" },
-          { label: "Kunde", value: "Hausverwaltung Beispiel" },
-          { label: "Vorgeschlagene Dringlichkeit", value: "Hoch, Heizungsausfall" },
-        ],
-        missing: "Kontakt vor Ort fehlt",
-        steps: ["Kunde suchen", "Auftrag öffnen", "Felder ausfüllen", "Als Entwurf speichern"],
-        paths: ["Anbindung", "Import", "Bildschirm"],
-        pathNote: "Nutzt den zuverlässigsten Weg",
-        confirmTitle: "Auftrag 2041 freigeben?",
-        confirmText: "Somicus möchte einen neuen Serviceauftrag in Ihrer Software anlegen.",
-        confirmNo: "Verwerfen",
-        confirmYes: "Freigeben",
-      },
+      rulesTitle: "Nach den Regeln Ihres Betriebs",
+      rulesText: "Sie sollen festlegen, was bei Ihnen gilt. Zum Beispiel:",
+      rules: [
+        "Dringendes steht immer oben",
+        "Bei neuen Kunden zuerst nachfragen",
+        "Preise ändert nur die Leitung",
+        "Nichts gilt ohne Freigabe",
+      ],
     },
     security: {
       h2: "Was mit Ihren Daten passiert",
@@ -210,19 +185,30 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         },
       ],
       contact: {
-        hint: "Schreiben Sie uns kurz, welche Software Sie nutzen und welche Aufgabe im Alltag viel Zeit kostet.",
+        hint: "Welche Aufgabe kostet Sie im Alltag viel Zeit?",
+        direct: "Oder schreiben Sie uns direkt:",
+        name: "Name",
+        email: "E‑Mail",
+        software: "Welche Software nutzen Sie?",
+        optional: "freiwillig",
+        task: "Um welche Aufgabe geht es?",
+        privacy: "Bitte schicken Sie noch keine Kundendaten mit. Wie wir Ihre Angaben verwenden, steht im",
+        privacyLink: "Datenschutz",
         button: "Gespräch anfragen",
+        sending: "Wird gesendet",
+        sentTitle: "Danke, Ihre Anfrage ist da",
+        sentText: "Wir melden uns per E‑Mail bei Ihnen.",
+        mailTitle: "Bitte noch per E‑Mail absenden",
+        mailText: "Das Formular konnte Ihre Anfrage gerade nicht zustellen. Wir haben Ihre Angaben in eine fertige E‑Mail übernommen.",
+        mailButton: "E‑Mail öffnen",
         mailSubject: "Pilotanfrage Somicus",
-        mailBody:
-          "Hallo,\n\nwir interessieren uns für einen Pilot mit Somicus.\n\nBetrieb:\nSoftware (optional):\nAufgabe / Ablauf:\n",
       },
     },
   },
   en: {
     meta: {
       title: "Somicus | Automation infrastructure for existing business software",
-      description:
-        "Somicus is building automation for existing business software, without a system change. Now in the pilot phase.",
+      description: "Somicus is building automation for existing business software, without a system change. Now in the pilot phase.",
     },
     hero: {
       h1: "AI for the software you already have",
@@ -268,49 +254,22 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       note: "Your software stays the same. We check in advance whether it is suitable for Somicus.",
     },
     engine: {
-      h2: "Five building blocks, one clear process",
-      text: "This is how a message becomes a checked entry in your software.",
-      blocks: [
-        {
-          name: "Inbox",
-          job: "Receives tasks from emails, documents, forms and other tools.",
-        },
-        {
-          name: "Understanding",
-          job: "Understands the task, suggests how urgent it is and follows the rules of your business.",
-        },
-        { name: "Planning", job: "Decides which steps are needed, and in which order." },
-        {
-          name: "Entry",
-          job: "Enters the details in your software through a direct connection, an import or like a person at the screen.",
-        },
-        {
-          name: "Control",
-          job: "Shows what should change and records open questions. Your team approves.",
-        },
+      h2: "How Somicus gets into your software",
+      text: "Not every program can be connected in the same way. We check in advance what is possible for you and tell you openly.",
+      pathsTitle: "The most reliable way first",
+      paths: [
+        { name: "Connection", when: "Preferred", body: "Your program accepts data directly." },
+        { name: "Import", when: "Otherwise", body: "Your program reads a file that Somicus prepares." },
+        { name: "Screen", when: "If both are missing", body: "Somicus operates your program like a person, with mouse and keyboard." },
       ],
-      note: "If your software has a direct connection, we use it. If not, we check whether Somicus can operate it like a person at the screen.",
-      ui: {
-        inbox: [
-          { from: "Customer form", text: "Please change the date" },
-          { from: "Email", text: "Boiler not working, Musterstraße 12" },
-          { from: "Document", text: "Order.pdf" },
-          { from: "Calendar", text: "Weekly order list" },
-        ],
-        facts: [
-          { label: "Task", value: "Create service order" },
-          { label: "Client", value: "Beispiel Property Mgmt" },
-          { label: "Suggested urgency", value: "High, heating failure" },
-        ],
-        missing: "On-site contact is missing",
-        steps: ["Find the client", "Open an order", "Fill in the fields", "Save as a draft"],
-        paths: ["Connection", "Import", "Screen"],
-        pathNote: "Uses the most reliable route",
-        confirmTitle: "Approve order 2041?",
-        confirmText: "Somicus would like to create a new service order in your software.",
-        confirmNo: "Discard",
-        confirmYes: "Approve",
-      },
+      rulesTitle: "By the rules of your business",
+      rulesText: "You should decide what applies in your business. For example:",
+      rules: [
+        "Urgent work is always at the top",
+        "Ask first when a client is new",
+        "Only management changes prices",
+        "Nothing counts without approval",
+      ],
     },
     security: {
       h2: "What happens to your data",
@@ -365,11 +324,23 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         },
       ],
       contact: {
-        hint: "Tell us briefly which software you use and which task takes up your time.",
+        hint: "Which task takes up a lot of your time?",
+        direct: "Or write to us directly:",
+        name: "Name",
+        email: "Email",
+        software: "Which software do you use?",
+        optional: "optional",
+        task: "Which task is it about?",
+        privacy: "Please do not send any customer data yet. How we use your details is explained in our",
+        privacyLink: "privacy policy",
         button: "Request a call",
+        sending: "Sending",
+        sentTitle: "Thank you, we have your request",
+        sentText: "We will reply to you by email.",
+        mailTitle: "Please send it by email",
+        mailText: "The form could not deliver your request just now. We have put your details into a ready email.",
+        mailButton: "Open email",
         mailSubject: "Somicus pilot request",
-        mailBody:
-          "Hello,\n\nwe are interested in a pilot with Somicus.\n\nCompany:\nSoftware (optional):\nTask / workflow:\n",
       },
     },
   },

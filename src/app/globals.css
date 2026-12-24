@@ -147,13 +147,6 @@ body {
   }
 }
 
-@media (min-height: 700px) {
-  .stack-card {
-    position: sticky;
-    top: calc(72px + var(--k) * 12px);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
