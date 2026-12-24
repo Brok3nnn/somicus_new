@@ -1,21 +1,75 @@
 import type { Locale } from "@/lib/site";
 
+/** Rows for people or vehicles. Jobs are [start hour, length in hours, text]. */
+export interface Plan {
+  title: string;
+  from: number;
+  to: number;
+  rows: { name: string; jobs: [number, number, string][] }[];
+  /** Where Somicus puts the new order */
+  slot: { row: number; start: number; length: number; text: string };
+}
+
+interface ProgramBase {
+  title: string;
+  form: string;
+  /** Always five */
+  fields: { label: string; value: string }[];
+}
+
+interface OrderList {
+  columns: string[];
+  rows: string[][];
+  newRow: string[];
+}
+
+/** Four invented programs, each built like the software that is typical for its trade. */
+export interface ServiceProgram extends ProgramBase, OrderList {
+  kind: "service";
+  tabs: string[];
+  actions: string[];
+  plan: Plan;
+}
+
+export interface BoardProgram extends ProgramBase, OrderList {
+  kind: "board";
+  tools: string[];
+  listTitle: string;
+  plan: Plan;
+}
+
+export interface YardProgram extends ProgramBase, OrderList {
+  kind: "yard";
+  tools: string[];
+  badge: string;
+  stockColumns: string[];
+  /** Container, total, free */
+  stock: [string, string, string][];
+  /** Index of the container that gets reserved */
+  reserved: number;
+}
+
+export interface WorkshopProgram extends ProgramBase {
+  kind: "workshop";
+  tabs: string[];
+  ribbon: string[];
+  nav: string[];
+  /** Lines are [type, number, text, dot colour] */
+  groups: { name: string; lines: [string, string, string, string][] }[];
+  newLine: [string, string];
+  partsColumns: string[];
+  parts: string[][];
+}
+
 export interface DemoExample {
   trade: string;
-  /** Title bar colour of the invented old program */
-  bar: string;
+  /** Caption while Somicus works in this program */
+  enter: string;
   inbox: { source: string; text: string; urgency: string; rank: number }[];
   /** Plain and marked parts take turns, starting with a plain one. */
   mail: { from: string; subject: string; body: string[] };
   match: { label: string; value: string; note: string; open?: boolean }[];
-  legacy: {
-    title: string;
-    columns: string[];
-    rows: string[][];
-    dialog: string;
-    fields: { label: string; value: string }[];
-    newRow: string[];
-  };
+  program: ServiceProgram | BoardProgram | YardProgram | WorkshopProgram;
   review: { source: string; entry: string; open?: boolean }[];
 }
 
@@ -25,8 +79,7 @@ export interface DemoCopy {
   steps: { label: string; caption: string }[];
   inboxTitle: string;
   matchTitle: string;
-  menu: string[];
-  buttons: { new: string; search: string; save: string };
+  save: string;
   draft: string;
   approved: string;
   review: {
@@ -65,8 +118,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
     ],
     inboxTitle: "Eingang",
     matchTitle: "Somicus gleicht ab",
-    menu: ["Datei", "Bearbeiten", "Stammdaten", "Auftrag", "Hilfe"],
-    buttons: { new: "Neu", search: "Suchen", save: "Speichern" },
+    save: "Speichern",
     draft: "Entwurf",
     approved: "Freigegeben",
     review: {
@@ -83,7 +135,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
     examples: [
       {
         trade: "Handwerk",
-        bar: "#33527f",
+        enter: "Somicus legt den Serviceauftrag an und schlägt den nächsten freien Monteur vor.",
         inbox: inbox([
           ["Kalender", "Liste offener Aufträge für Freitag", "Diese Woche", 2],
           ["Kundenformular", "Auftrag 1992 bitte auf Mittwoch verschieben", "Heute", 1],
@@ -98,11 +150,14 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["Kunde", "Hausverwaltung Beispiel", "Gefunden als Nr. 3107"],
           ["Adresse", "Musterstraße 12, Stiege 2", "Gehört zu diesem Kunden"],
           ["Tätigkeit", "Therme prüfen", "Kein offener Auftrag dazu"],
-          ["Dringlichkeit", "Hoch", "Vorschlag, weil Heizung fehlt"],
+          ["Termin", "Heute, 14 Uhr", "Monteur 2 ist da frei"],
           ["Kontakt vor Ort", "Fehlt", "Bitte ergänzen"],
         ]),
-        legacy: {
+        program: {
+          kind: "service",
           title: "Auftragsverwaltung",
+          tabs: ["Angebote", "Serviceaufträge", "Rechnungen"],
+          actions: ["Neuer Auftrag", "Auftrag öffnen", "Auftrag kopieren", "Termin ändern", "Kunde öffnen"],
           columns: ["Nr.", "Kunde", "Tätigkeit", "Status"],
           rows: [
             ["1987", "Muster KG", "Wartung Heizung", "Offen"],
@@ -110,21 +165,32 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
             ["2003", "Café Muster", "Abfluss reinigen", "Offen"],
             ["2036", "Muster Immobilien", "Wartung Therme", "Geplant"],
           ],
-          dialog: "Neuer Serviceauftrag",
-          fields: pairs([["Kundennr.", "3107"], ["Adresse", "Musterstraße 12, Stiege 2"], ["Tätigkeit", "Therme prüfen"], ["Priorität", "Hoch"], ["Kontakt", "offen"]]),
           newRow: ["2041", "Hausverw. Beispiel", "Therme prüfen"],
+          form: "Neuer Serviceauftrag",
+          fields: pairs([["Kunde", "3107"], ["Adresse", "Musterstraße 12, Stiege 2"], ["Tätigkeit", "Therme prüfen"], ["Termin", "Heute 14 Uhr, Monteur 2"], ["Kontakt", "offen"]]),
+          plan: {
+            title: "Heute",
+            from: 8,
+            to: 18,
+            rows: [
+              { name: "Monteur 1", jobs: [[8, 4, "Bad montieren"], [13, 4, "Bad montieren, Teil 2"]] },
+              { name: "Monteur 2", jobs: [[8, 2, "Wartung"], [10.5, 3, "Boiler tauschen"]] },
+              { name: "Monteur 3", jobs: [[9, 7.5, "Fußbodenheizung"]] },
+            ],
+            slot: { row: 1, start: 14, length: 2.5, text: "Therme prüfen" },
+          },
         },
         review: checks([
           ["Hausverwaltung Beispiel", "Kunde 3107"],
           ["Musterstraße 12, Stiege 2", "Musterstraße 12, Stiege 2"],
           ["Therme ausgefallen", "Therme prüfen"],
-          ["keine Heizung", "Priorität hoch"],
+          ["keine Heizung", "Heute 14 Uhr, Monteur 2"],
           ["Kein Kontakt genannt", "Kontakt offen"],
         ]),
       },
       {
         trade: "Transport",
-        bar: "#2f5d50",
+        enter: "Somicus erfasst den Transport und schlägt einen freien LKW vor.",
         inbox: inbox([
           ["E‑Mail", "Preisanfrage für nächsten Monat", "Diese Woche", 2],
           ["Kundenportal", "Lieferschein zu Auftrag 1992 fehlt", "Heute", 1],
@@ -139,33 +205,48 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["Auftraggeber", "Muster Logistik GmbH", "Gefunden als Nr. 4120"],
           ["Strecke", "Wels nach Passau", "Beide Orte erkannt"],
           ["Ladung", "12 Europaletten, 6.400 kg", "Angaben vollständig"],
-          ["Ladetermin", "Morgen, 7:30 Uhr", "Dringend, weil schon morgen"],
+          ["Ladetermin", "Morgen, 7:30 Uhr", "LKW 3 ist da frei"],
           ["Ladereferenz", "Fehlt", "Bitte ergänzen"],
         ]),
-        legacy: {
+        program: {
+          kind: "board",
           title: "Disposition",
-          columns: ["Nr.", "Auftraggeber", "Strecke", "Status"],
+          tools: ["Neuer Auftrag", "Plantafel", "Fahrzeuge", "Karte", "Abrechnung"],
+          listTitle: "Aufträge",
+          columns: ["Nr.", "Kunde", "Strecke", "Status"],
           rows: [
             ["1987", "Muster KG", "Linz, Graz", "Geplant"],
-            ["1992", "Beispiel GmbH", "Wien, Brünn", "Unterwegs"],
-            ["2003", "Muster Handel", "Wels, Salzburg", "Offen"],
-            ["2036", "Beispiel Bau", "Steyr, Wien", "Geplant"],
+            ["1992", "Beispiel GmbH", "Wien, Brünn", "Geplant"],
+            ["2003", "Muster Handel", "Wels, Salzburg", "Geplant"],
+            ["2036", "Beispiel Bau", "Steyr, Wien", "Offen"],
           ],
-          dialog: "Neuer Transportauftrag",
-          fields: pairs([["Kundennr.", "4120"], ["Strecke", "Wels nach Passau"], ["Ladung", "12 EPAL, 6.400 kg"], ["Laden", "Morgen, 7:30 Uhr"], ["Referenz", "offen"]]),
           newRow: ["2041", "Muster Logistik", "Wels, Passau"],
+          form: "Neuer Transportauftrag",
+          fields: pairs([["Kunde", "4120"], ["Strecke", "Wels nach Passau"], ["Ladung", "12 EPAL, 6.400 kg"], ["Laden", "Morgen 7:30, LKW 3"], ["Referenz", "offen"]]),
+          plan: {
+            title: "Morgen",
+            from: 6,
+            to: 18,
+            rows: [
+              { name: "LKW 1", jobs: [[6.5, 7, "Linz, Graz"], [14, 3.5, "Rückladung"]] },
+              { name: "LKW 2", jobs: [[7, 5.5, "Wien, Brünn"]] },
+              { name: "LKW 3", jobs: [[13, 4, "Wels, Salzburg"]] },
+              { name: "LKW 4", jobs: [[6, 11, "Werkstatt"]] },
+            ],
+            slot: { row: 2, start: 7.5, length: 4, text: "Wels, Passau" },
+          },
         },
         review: checks([
           ["Muster Logistik GmbH", "Kunde 4120"],
           ["Wels nach Passau", "Wels nach Passau"],
           ["12 Europaletten, 6.400 kg", "12 EPAL, 6.400 kg"],
-          ["morgen um 7:30 Uhr", "Morgen, 7:30 Uhr"],
+          ["morgen um 7:30 Uhr", "Morgen 7:30, LKW 3"],
           ["Keine Referenz genannt", "Referenz offen"],
         ]),
       },
       {
         trade: "Entsorgung",
-        bar: "#6b5230",
+        enter: "Somicus erfasst die Lieferung und reserviert eine freie Mulde im Bestand.",
         inbox: inbox([
           ["E‑Mail", "Frage zur letzten Rechnung", "Diese Woche", 2],
           ["Telefonnotiz", "Abholung am Bauhof verschieben", "Heute", 1],
@@ -179,22 +260,36 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
         match: matches([
           ["Kunde", "Beispiel Bau GmbH", "Gefunden als Nr. 2218"],
           ["Baustelle", "Beispielgasse 4", "Neue Baustelle, wird ergänzt"],
-          ["Behälter", "Mulde, 7 m³, Bauschutt", "Größe und Material erkannt"],
+          ["Behälter", "Mulde, 7 m³, Bauschutt", "3 davon sind frei"],
           ["Lieferung", "Morgen", "Dringend, weil schon morgen"],
           ["Abholtermin", "Fehlt", "Bitte ergänzen"],
         ]),
-        legacy: {
+        program: {
+          kind: "yard",
           title: "Containerdienst",
+          tools: ["Neu", "Speichern", "Abbruch", "Zurück", "Nächster", "Erledigt"],
+          badge: "Stellen",
+          stockColumns: ["Behälter", "Gesamt", "Frei"],
+          stock: [
+            ["Mulde 5 m³", "14", "6"],
+            ["Mulde 7 m³", "18", "3"],
+            ["Mulde 10 m³", "9", "2"],
+            ["Container 20 m³", "6", "1"],
+            ["Container 36 m³", "4", "0"],
+            ["Presse 20 m³", "3", "1"],
+            ["Tonne 1.100 l", "40", "17"],
+          ],
+          reserved: 1,
           columns: ["Nr.", "Kunde", "Behälter", "Status"],
           rows: [
-            ["1987", "Muster KG", "Container 10 m³", "Aufgestellt"],
+            ["1987", "Muster KG", "Mulde 10 m³", "Aufgestellt"],
             ["1992", "Gemeinde Muster", "Mulde 5 m³", "Abholen"],
-            ["2003", "Muster Bau", "Mulde 7 m³", "Geplant"],
-            ["2036", "Café Muster", "Container 1 m³", "Offen"],
+            ["2003", "Muster Bau", "Mulde 7 m³", "Aufgestellt"],
+            ["2036", "Café Muster", "Tonne 1.100 l", "Tauschen"],
           ],
-          dialog: "Neuer Lieferauftrag",
-          fields: pairs([["Kundennr.", "2218"], ["Baustelle", "Beispielgasse 4"], ["Behälter", "Mulde 7 m³, Bauschutt"], ["Lieferung", "Morgen"], ["Abholung", "offen"]]),
           newRow: ["2041", "Beispiel Bau", "Mulde 7 m³"],
+          form: "Auftrag 2041",
+          fields: pairs([["Kunde", "2218"], ["Baustelle", "Beispielgasse 4"], ["Behälter", "Mulde 7 m³, Bauschutt"], ["Lieferung", "Morgen"], ["Abholung", "offen"]]),
         },
         review: checks([
           ["Beispiel Bau GmbH", "Kunde 2218"],
@@ -206,7 +301,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
       },
       {
         trade: "Tischlerei",
-        bar: "#5a4a7d",
+        enter: "Somicus macht aus dem Angebot einen Auftrag mit Stückliste.",
         inbox: inbox([
           ["E‑Mail", "Katalog für neue Beschläge", "Diese Woche", 2],
           ["E‑Mail vom Lieferanten", "Eichenplatten kommen später", "Heute", 1],
@@ -222,25 +317,29 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["Angebot", "A-100", "Gefunden, noch offen"],
           ["Positionen", "4 Türen, Eiche geölt", "Stimmt mit Angebot überein"],
           ["Aufmaß", "Montag", "Bald, daher weit oben"],
-          ["Liefertermin", "Fehlt", "Bitte ergänzen"],
+          ["Liefertermin", "Fehlt", "Eiche kommt später, bitte festlegen"],
         ]),
-        legacy: {
+        program: {
+          kind: "workshop",
           title: "Werkstattplanung",
-          columns: ["Nr.", "Kunde", "Projekt", "Status"],
-          rows: [
-            ["1987", "Muster KG", "Empfangspult", "In Arbeit"],
-            ["1992", "Beispiel GmbH", "Regalwand", "Geplant"],
-            ["2003", "Café Muster", "Theke", "Montage"],
-            ["2036", "Familie Beispiel", "Küche Nuss", "Aufmaß"],
+          tabs: ["Start", "Ansicht", "Extras"],
+          ribbon: ["Auftrag aus Angebot", "Speichern", "Kopieren", "Bestellen", "Löschen"],
+          nav: ["Projekte", "Kunden", "Material", "Zeiten"],
+          groups: [
+            { name: "Familie Muster, Innentüren", lines: [["Angebot", "A-100", "4 Türen Eiche", "#3b78c4"]] },
+            { name: "Café Muster, Theke", lines: [["Auftrag", "2003", "Theke Nuss", "#3a9d5d"], ["Fertigung", "2003-1", "Korpus", "#e8b400"]] },
+            { name: "Muster KG, Empfang", lines: [["Auftrag", "1987", "Empfangspult", "#3a9d5d"], ["Rechnung", "1987-9", "Teilrechnung", "#c9c9c9"]] },
           ],
-          dialog: "Neues Projekt",
-          fields: pairs([["Kundennr.", "1054"], ["Angebot", "A-100"], ["Position", "4 Türen, Eiche geölt"], ["Aufmaß", "Montag"], ["Lieferung", "offen"]]),
-          newRow: ["2041", "Familie Muster", "4 Türen Eiche"],
+          newLine: ["Auftrag", "2041"],
+          form: "Auftrag 2041",
+          fields: pairs([["Kunde", "1054"], ["Angebot", "A-100"], ["Position", "4 Türen, Eiche"], ["Aufmaß", "Montag"], ["Lieferung", "offen"]]),
+          partsColumns: ["Stückliste", "Stk.", "Material"],
+          parts: [["Türblatt", "4", "Eiche geölt"], ["Türstock", "4", "Eiche"], ["Türband", "8", "Edelstahl"], ["Drücker", "4", "Beschlag"]],
         },
         review: checks([
           ["Familie Muster", "Kunde 1054"],
           ["Angebot A-100", "Angebot A-100"],
-          ["vier Türen in Eiche geölt", "4 Türen, Eiche geölt"],
+          ["vier Türen in Eiche geölt", "4 Türen mit Stückliste"],
           ["am Montag", "Aufmaß Montag"],
           ["Keine Lieferung genannt", "Lieferung offen"],
         ]),
@@ -259,8 +358,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
     ],
     inboxTitle: "Inbox",
     matchTitle: "Somicus compares",
-    menu: ["File", "Edit", "Records", "Order", "Help"],
-    buttons: { new: "New", search: "Search", save: "Save" },
+    save: "Save",
     draft: "Draft",
     approved: "Approved",
     review: {
@@ -277,7 +375,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
     examples: [
       {
         trade: "Trades",
-        bar: "#33527f",
+        enter: "Somicus creates the service order and suggests the next free technician.",
         inbox: inbox([
           ["Calendar", "List of open orders for Friday", "This week", 2],
           ["Customer form", "Please move order 1992 to Wednesday", "Today", 1],
@@ -292,11 +390,14 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["Client", "Beispiel Property Mgmt", "Found as no. 3107"],
           ["Address", "Musterstraße 12, staircase 2", "Belongs to this client"],
           ["Job", "Check boiler", "No open order for this"],
-          ["Urgency", "High", "Suggested, no heating"],
+          ["Date", "Today, 14:00", "Technician 2 is free then"],
           ["On-site contact", "Missing", "Please add"],
         ]),
-        legacy: {
+        program: {
+          kind: "service",
           title: "Order management",
+          tabs: ["Quotes", "Service orders", "Invoices"],
+          actions: ["New order", "Open order", "Copy order", "Change date", "Open client"],
           columns: ["No.", "Client", "Job", "Status"],
           rows: [
             ["1987", "Muster KG", "Heating service", "Open"],
@@ -304,21 +405,32 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
             ["2003", "Café Muster", "Clean drain", "Open"],
             ["2036", "Muster Immobilien", "Boiler service", "Planned"],
           ],
-          dialog: "New service order",
-          fields: pairs([["Client no.", "3107"], ["Address", "Musterstraße 12, staircase 2"], ["Job", "Check boiler"], ["Priority", "High"], ["Contact", "open"]]),
           newRow: ["2041", "Beispiel Prop. Mgmt", "Check boiler"],
+          form: "New service order",
+          fields: pairs([["Client", "3107"], ["Address", "Musterstraße 12, staircase 2"], ["Job", "Check boiler"], ["Date", "Today 14:00, technician 2"], ["Contact", "open"]]),
+          plan: {
+            title: "Today",
+            from: 8,
+            to: 18,
+            rows: [
+              { name: "Techn. 1", jobs: [[8, 4, "Fit bathroom"], [13, 4, "Fit bathroom, part 2"]] },
+              { name: "Techn. 2", jobs: [[8, 2, "Service"], [10.5, 3, "Replace boiler"]] },
+              { name: "Techn. 3", jobs: [[9, 7.5, "Underfloor heating"]] },
+            ],
+            slot: { row: 1, start: 14, length: 2.5, text: "Check boiler" },
+          },
         },
         review: checks([
           ["Beispiel Property Mgmt", "Client 3107"],
           ["Musterstraße 12, staircase 2", "Musterstraße 12, staircase 2"],
           ["boiler stopped working", "Check boiler"],
-          ["no heating", "High priority"],
+          ["no heating", "Today 14:00, technician 2"],
           ["No contact given", "Contact open"],
         ]),
       },
       {
         trade: "Transport",
-        bar: "#2f5d50",
+        enter: "Somicus enters the transport and suggests a free truck.",
         inbox: inbox([
           ["Email", "Price request for next month", "This week", 2],
           ["Customer portal", "Delivery note for order 1992 is missing", "Today", 1],
@@ -333,33 +445,48 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["Client", "Muster Logistik GmbH", "Found as no. 4120"],
           ["Route", "Wels to Passau", "Both places found"],
           ["Cargo", "12 Euro pallets, 6,400 kg", "Details are complete"],
-          ["Loading", "Tomorrow, 7:30", "Urgent, already tomorrow"],
+          ["Loading", "Tomorrow, 7:30", "Truck 3 is free then"],
           ["Loading reference", "Missing", "Please add"],
         ]),
-        legacy: {
+        program: {
+          kind: "board",
           title: "Dispatch",
+          tools: ["New order", "Board", "Vehicles", "Map", "Billing"],
+          listTitle: "Orders",
           columns: ["No.", "Client", "Route", "Status"],
           rows: [
             ["1987", "Muster KG", "Linz, Graz", "Planned"],
-            ["1992", "Beispiel GmbH", "Vienna, Brno", "On the way"],
-            ["2003", "Muster Handel", "Wels, Salzburg", "Open"],
-            ["2036", "Beispiel Bau", "Steyr, Vienna", "Planned"],
+            ["1992", "Beispiel GmbH", "Vienna, Brno", "Planned"],
+            ["2003", "Muster Handel", "Wels, Salzburg", "Planned"],
+            ["2036", "Beispiel Bau", "Steyr, Vienna", "Open"],
           ],
-          dialog: "New transport order",
-          fields: pairs([["Client no.", "4120"], ["Route", "Wels to Passau"], ["Cargo", "12 EPAL, 6,400 kg"], ["Loading", "Tomorrow, 7:30"], ["Reference", "open"]]),
           newRow: ["2041", "Muster Logistik", "Wels, Passau"],
+          form: "New transport order",
+          fields: pairs([["Client", "4120"], ["Route", "Wels to Passau"], ["Cargo", "12 EPAL, 6,400 kg"], ["Loading", "Tomorrow 7:30, truck 3"], ["Reference", "open"]]),
+          plan: {
+            title: "Tomorrow",
+            from: 6,
+            to: 18,
+            rows: [
+              { name: "Truck 1", jobs: [[6.5, 7, "Linz, Graz"], [14, 3.5, "Return load"]] },
+              { name: "Truck 2", jobs: [[7, 5.5, "Vienna, Brno"]] },
+              { name: "Truck 3", jobs: [[13, 4, "Wels, Salzburg"]] },
+              { name: "Truck 4", jobs: [[6, 11, "In the workshop"]] },
+            ],
+            slot: { row: 2, start: 7.5, length: 4, text: "Wels, Passau" },
+          },
         },
         review: checks([
           ["Muster Logistik GmbH", "Client 4120"],
           ["Wels to Passau", "Wels to Passau"],
           ["12 Euro pallets, 6,400 kg", "12 EPAL, 6,400 kg"],
-          ["tomorrow at 7:30", "Tomorrow, 7:30"],
+          ["tomorrow at 7:30", "Tomorrow 7:30, truck 3"],
           ["No reference given", "Reference open"],
         ]),
       },
       {
         trade: "Waste",
-        bar: "#6b5230",
+        enter: "Somicus enters the delivery and reserves a free skip from the stock.",
         inbox: inbox([
           ["Email", "Question about the last invoice", "This week", 2],
           ["Phone note", "Move the collection at the depot", "Today", 1],
@@ -373,22 +500,36 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
         match: matches([
           ["Client", "Beispiel Bau GmbH", "Found as no. 2218"],
           ["Site", "Beispielgasse 4", "New site, will be added"],
-          ["Container", "Skip, 7 m³, rubble", "Size and material found"],
+          ["Container", "Skip, 7 m³, rubble", "3 of them are free"],
           ["Delivery", "Tomorrow", "Urgent, already tomorrow"],
           ["Collection date", "Missing", "Please add"],
         ]),
-        legacy: {
+        program: {
+          kind: "yard",
           title: "Container service",
+          tools: ["New", "Save", "Cancel", "Back", "Next", "Done"],
+          badge: "Deliver",
+          stockColumns: ["Container", "Total", "Free"],
+          stock: [
+            ["Skip 5 m³", "14", "6"],
+            ["Skip 7 m³", "18", "3"],
+            ["Skip 10 m³", "9", "2"],
+            ["Container 20 m³", "6", "1"],
+            ["Container 36 m³", "4", "0"],
+            ["Compactor 20 m³", "3", "1"],
+            ["Bin 1,100 l", "40", "17"],
+          ],
+          reserved: 1,
           columns: ["No.", "Client", "Container", "Status"],
           rows: [
-            ["1987", "Muster KG", "Container 10 m³", "On site"],
+            ["1987", "Muster KG", "Skip 10 m³", "On site"],
             ["1992", "Gemeinde Muster", "Skip 5 m³", "Collect"],
-            ["2003", "Muster Bau", "Skip 7 m³", "Planned"],
-            ["2036", "Café Muster", "Container 1 m³", "Open"],
+            ["2003", "Muster Bau", "Skip 7 m³", "On site"],
+            ["2036", "Café Muster", "Bin 1,100 l", "Swap"],
           ],
-          dialog: "New delivery order",
-          fields: pairs([["Client no.", "2218"], ["Site", "Beispielgasse 4"], ["Container", "Skip 7 m³, rubble"], ["Delivery", "Tomorrow"], ["Collection", "open"]]),
           newRow: ["2041", "Beispiel Bau", "Skip 7 m³"],
+          form: "Order 2041",
+          fields: pairs([["Client", "2218"], ["Site", "Beispielgasse 4"], ["Container", "Skip 7 m³, rubble"], ["Delivery", "Tomorrow"], ["Collection", "open"]]),
         },
         review: checks([
           ["Beispiel Bau GmbH", "Client 2218"],
@@ -400,7 +541,7 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
       },
       {
         trade: "Joinery",
-        bar: "#5a4a7d",
+        enter: "Somicus turns the quote into an order with a parts list.",
         inbox: inbox([
           ["Email", "Catalogue for new fittings", "This week", 2],
           ["Supplier email", "Oak panels will arrive later", "Today", 1],
@@ -416,25 +557,29 @@ export const DEMO_COPY: Record<Locale, DemoCopy> = {
           ["Quote", "A-100", "Found, still open"],
           ["Items", "4 doors, oiled oak", "Same as in the quote"],
           ["Measurement", "Monday", "Soon, so near the top"],
-          ["Delivery date", "Missing", "Please add"],
+          ["Delivery date", "Missing", "Oak arrives later, please set"],
         ]),
-        legacy: {
+        program: {
+          kind: "workshop",
           title: "Workshop planning",
-          columns: ["No.", "Client", "Project", "Status"],
-          rows: [
-            ["1987", "Muster KG", "Reception desk", "In progress"],
-            ["1992", "Beispiel GmbH", "Shelf wall", "Planned"],
-            ["2003", "Café Muster", "Counter", "Fitting"],
-            ["2036", "Beispiel family", "Walnut kitchen", "Measuring"],
+          tabs: ["Home", "View", "Tools"],
+          ribbon: ["Order from quote", "Save", "Copy", "Purchase", "Delete"],
+          nav: ["Projects", "Clients", "Material", "Hours"],
+          groups: [
+            { name: "Muster family, doors", lines: [["Quote", "A-100", "4 oak doors", "#3b78c4"]] },
+            { name: "Café Muster, counter", lines: [["Order", "2003", "Walnut counter", "#3a9d5d"], ["Production", "2003-1", "Cabinet", "#e8b400"]] },
+            { name: "Muster KG, reception", lines: [["Order", "1987", "Reception desk", "#3a9d5d"], ["Invoice", "1987-9", "Part invoice", "#c9c9c9"]] },
           ],
-          dialog: "New project",
-          fields: pairs([["Client no.", "1054"], ["Quote", "A-100"], ["Items", "4 doors, oiled oak"], ["Measuring", "Monday"], ["Delivery", "open"]]),
-          newRow: ["2041", "Muster family", "4 oak doors"],
+          newLine: ["Order", "2041"],
+          form: "Order 2041",
+          fields: pairs([["Client", "1054"], ["Quote", "A-100"], ["Item", "4 doors, oak"], ["Measure", "Monday"], ["Delivery", "open"]]),
+          partsColumns: ["Parts list", "Qty", "Material"],
+          parts: [["Door leaf", "4", "Oiled oak"], ["Door frame", "4", "Oak"], ["Hinge", "8", "Steel"], ["Handle", "4", "Fitting"]],
         },
         review: checks([
           ["Muster family", "Client 1054"],
           ["quote A-100", "Quote A-100"],
-          ["four doors in oiled oak", "4 doors, oiled oak"],
+          ["four doors in oiled oak", "4 doors with parts list"],
           ["on Monday", "Measuring Monday"],
           ["No delivery date given", "Delivery open"],
         ]),

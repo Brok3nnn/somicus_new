@@ -2,15 +2,16 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { clsx } from "clsx";
+import { OldProgram, type ProgramState } from "@/components/old-programs";
 import type { DemoCopy } from "@/content/demo";
 import { clamp, useScrollFrame } from "@/lib/use-scroll-frame";
 
 type Decision = "open" | "approved" | "discarded";
 
 /** Beats per scene and their length in ms: inbox, read, match, enter, approve. */
-const BEATS = [5, 5, 6, 9, 0];
+const BEATS = [5, 5, 6, 10, 0];
 const PACE = [620, 800, 850, 800, 0];
-const HOLD = 1300;
+const HOLD = 1500;
 const ENTER = 3;
 const REVIEW = 4;
 
@@ -34,24 +35,6 @@ function MacWindow({ title, show, className, children }: { title: string; show: 
   );
 }
 
-const inset = "border border-t-[#6f6f6f] border-r-white border-b-white border-l-[#6f6f6f] bg-white";
-
-function OldButton({ children, target, pressed }: { children: ReactNode; target?: string; pressed?: boolean }) {
-  return (
-    <span
-      data-target={target}
-      className={clsx(
-        "border px-3 py-0.5",
-        pressed
-          ? "border-t-[#6f6f6f] border-r-white border-b-white border-l-[#6f6f6f] bg-[#c4c0ba]"
-          : "border-t-white border-r-[#6f6f6f] border-b-[#6f6f6f] border-l-white bg-[#d6d3ce]",
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 /** One incoming email, followed from the inbox to the approved order inside an old program. */
 export function HeroDemo({ copy }: { copy: DemoCopy }) {
   // Starts at the finished state, so the page is complete without JS.
@@ -68,7 +51,7 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
   const touchedRef = useRef(false);
 
   const example = copy.examples[trade] ?? copy.examples[0];
-  const { legacy, mail } = example;
+  const { program, mail } = example;
   const { review } = copy;
 
   const go = (next: number) => {
@@ -140,15 +123,25 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
   });
 
   const entering = scene === ENTER;
-  const dialogOpen = entering && beat >= 1 && beat < 9;
-  /** Beats 2 to 6 fill the five fields. */
+  /** Beats 2 to 6 fill the five fields, 7 and 8 save, 9 and 10 do what follows from the order. */
   const typing = beat - 2;
-  const target = !entering ? null : beat < 2 ? "new" : beat < 7 ? `f${typing}` : "save";
+  const target = !entering ? null : beat < 2 ? "new" : beat < 7 ? `f${typing}` : beat < 9 ? "save" : "result";
+  const kept = scene === REVIEW && decision !== "discarded";
+  const state: ProgramState = {
+    open: entering && beat >= 1 && beat < 9,
+    typing,
+    pressed: !entering ? null : beat === 1 ? "new" : beat === 8 ? "save" : null,
+    saved: (entering && beat >= 9) || kept,
+    placed: (entering && beat >= 10) || kept,
+    status: decision === "approved" ? copy.approved : copy.draft,
+  };
 
   // Move the Somicus pointer to the control it uses next
   useIsoLayoutEffect(() => {
     const desk = deskRef.current;
-    const el = target ? desk?.querySelector<HTMLElement>(`[data-target="${target}"]`) : null;
+    // Some controls exist twice, once for small and once for large screens
+    const all = target ? desk?.querySelectorAll<HTMLElement>(`[data-target="${target}"]`) : null;
+    const el = all ? [...all].find((node) => node.offsetWidth > 0) : null;
     if (!desk || !el) return;
     const d = desk.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -156,11 +149,9 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
     setPointer({
       x: (r.left - d.left + Math.min(r.width * 0.55, 150)) / zoom,
       y: (r.top - d.top + r.height * 0.6) / zoom,
-      flip: target === "save",
+      flip: d.right - r.left - Math.min(r.width * 0.55, 150) < 125,
     });
-  }, [target]);
-
-  const saved = (entering && beat >= 9) || (scene === REVIEW && decision !== "discarded");
+  }, [target, trade]);
 
   return (
     <div className="mx-auto max-w-[1120px]">
@@ -197,7 +188,7 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
               aria-current={i === scene ? "step" : undefined}
               onClick={() => go(i)}
               className={clsx(
-                "min-h-[44px] flex-auto rounded-[12px] px-1.5 text-[0.75rem] sm:flex-1 font-medium tracking-[-0.02em] transition-colors duration-200 sm:rounded-full sm:text-[1rem]",
+                "min-h-[44px] flex-auto rounded-[12px] px-1 text-[0.6875rem] min-[380px]:px-1.5 min-[380px]:text-[0.75rem] sm:flex-1 font-medium tracking-[-0.02em] transition-colors duration-200 sm:rounded-full sm:text-[1rem]",
                 i === scene ? "bg-violet text-white" : i < scene ? "bg-white text-ink" : "text-ink hover:bg-white/60",
               )}
             >
@@ -207,106 +198,13 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
         </div>
 
         <p key={scene} className="pop mx-auto flex min-h-[3.4rem] max-w-[36em] items-center justify-center py-1.5 text-center text-[1.0625rem] leading-[1.35] font-medium text-balance text-ink sm:text-[1.25rem]">
-          {copy.steps[scene].caption}
+          {entering ? example.enter : copy.steps[scene].caption}
         </p>
 
         <div ref={deskRef} className="relative h-[462px] sm:h-[384px]">
           {/* The old program is always there, everything else happens around it */}
-          <div
-            className={clsx(
-              "absolute inset-x-0 top-0 bottom-0 flex flex-col border border-[#8b8b8b] bg-[#d6d3ce] font-[Tahoma,Verdana,sans-serif] text-[13px] leading-[1.35] tracking-normal text-black transition-[filter,opacity] duration-500 sm:text-[14px]",
-              scene < ENTER && "opacity-55",
-            )}
-          >
-            <div className="flex items-center justify-between px-2 py-1 font-bold text-white transition-colors duration-300" style={{ backgroundColor: example.bar }}>
-              <span>{legacy.title}</span>
-              <span aria-hidden="true" className="flex gap-0.5">
-                {["_", "□", "×"].map((c) => (
-                  <span key={c} className="grid h-[17px] w-[19px] place-items-center bg-[#d6d3ce] text-[11px] leading-none text-black">
-                    {c}
-                  </span>
-                ))}
-              </span>
-            </div>
-            <div className="flex gap-x-4 overflow-hidden px-2 py-1">
-              {copy.menu.map((m) => (
-                <span key={m}>{m}</span>
-              ))}
-            </div>
-            <div className="flex gap-1.5 px-2 pb-2">
-              <OldButton target="new" pressed={entering && beat === 1}>
-                {copy.buttons.new}
-              </OldButton>
-              <OldButton>{copy.buttons.search}</OldButton>
-            </div>
-            <div className={clsx("mx-2 mb-2 flex-1 overflow-hidden", inset)}>
-              <table className="w-full table-fixed border-collapse text-left">
-                <thead className="bg-[#e6e3de]">
-                  <tr>
-                    {legacy.columns.map((c, i) => (
-                      <th key={c} className={clsx("truncate px-2 py-1 font-normal", ["w-[15%]", "w-[33%]", "w-[30%]", "w-[22%]"][i])}>
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {saved ? (
-                    <tr className="bg-mid font-bold">
-                      {[...legacy.newRow, decision === "approved" ? copy.approved : copy.draft].map((c, i) => (
-                        <td key={i} className="truncate px-2 py-1.5">
-                          {c}
-                        </td>
-                      ))}
-                    </tr>
-                  ) : null}
-                  {legacy.rows.map((row) => (
-                    <tr key={row[0]}>
-                      {row.map((c, i) => (
-                        <td key={i} className="truncate px-2 py-1.5">
-                          {c}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* New order form, opened and filled by Somicus */}
-            <div
-              aria-hidden={!dialogOpen}
-              className={clsx(
-                "absolute top-[72px] left-1/2 w-[92%] max-w-[480px] -translate-x-1/2 border border-[#5d5d5d] bg-[#d6d3ce] shadow-[0_18px_40px_rgba(0,0,0,0.3)]",
-                dialogOpen ? "visible" : "invisible",
-              )}
-            >
-              <p className="px-2 py-1 font-bold text-white" style={{ backgroundColor: example.bar }}>{legacy.dialog}</p>
-              <div className="grid gap-1.5 p-3.5">
-                {legacy.fields.map((f, i) => (
-                  <div key={f.label} className="grid grid-cols-[88px_minmax(0,1fr)] items-center">
-                    <span>{f.label}</span>
-                    <span
-                      data-target={`f${i}`}
-                      className={clsx(
-                        "h-[28px] truncate px-2 leading-[26px] outline-2",
-                        inset,
-                        dialogOpen && typing === i ? "outline-violet" : "outline-transparent",
-                      )}
-                    >
-                      <span className="typed" data-on={dialogOpen && typing >= i}>
-                        {f.value}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-                <div className="mt-1 flex justify-end">
-                  <OldButton target="save" pressed={beat === 8}>
-                    {copy.buttons.save}
-                  </OldButton>
-                </div>
-              </div>
-            </div>
+          <div key={trade} className={clsx("absolute inset-0 transition-opacity duration-500", scene < ENTER && "opacity-55")}>
+            <OldProgram program={program} state={state} saveLabel={copy.save} />
           </div>
 
           {/* 1 Inbox: labels appear, then the urgent message moves up */}
@@ -389,9 +287,14 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
 
           {/* 5 Approve */}
           <MacWindow
-            title={decision === "open" ? review.title : legacy.title}
+            title={decision === "open" ? review.title : program.title}
             show={scene === REVIEW}
-            className={clsx("inset-x-3 bottom-3 mx-auto", decision === "open" ? "max-w-[620px]" : "max-w-[440px]")}
+            className={clsx(
+              "inset-x-3 mx-auto",
+              decision === "open" ? "bottom-3 max-w-[620px]" : "max-w-[440px]",
+              // The planned visit at the bottom stays visible
+              decision !== "open" && (program.kind === "service" ? "top-[172px] sm:top-[122px]" : "bottom-3"),
+            )}
           >
             {decision === "open" ? (
               <div className="p-3">
@@ -451,7 +354,7 @@ export function HeroDemo({ copy }: { copy: DemoCopy }) {
             aria-hidden="true"
             className={clsx(
               "pointer-events-none absolute top-0 left-0 z-20 transition-[transform,opacity] duration-500 ease-out",
-              entering && beat < 9 ? "opacity-100" : "opacity-0",
+              entering ? "opacity-100" : "opacity-0",
             )}
             style={{ transform: `translate(${pointer.x}px, ${pointer.y}px)` } as CSSProperties}
           >
