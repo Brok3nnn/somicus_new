@@ -1,166 +1,129 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { clsx } from "clsx";
-import type { DemoTask, LandingCopy, LegacyLabels } from "@/content/copy";
+import type { DemoCopy } from "@/content/copy";
 import { clamp, useScrollFrame } from "@/lib/use-scroll-frame";
 
 type Decision = "open" | "approved" | "discarded";
 
-/** Plain grey desktop program, invented for the simulation. */
-function LegacyWindow({
-  copy,
-  kind,
-  step,
-  decision,
-}: {
-  copy: LegacyLabels;
-  kind: DemoTask["kind"];
-  step: number;
-  decision: Decision;
-}) {
-  const kept = decision !== "discarded";
-  const creating = kind === "create" && kept;
-  const form = [
-    { label: copy.fields.customer, value: copy.values.customer, at: 2 },
-    { label: copy.fields.address, value: copy.values.address, at: 3 },
-    { label: copy.fields.job, value: copy.values.job, at: 3 },
-    {
-      label: copy.fields.status,
-      value: decision === "approved" ? copy.values.approved : copy.values.draft,
-      at: 4,
-    },
-  ];
-  const moved = kind === "move" && step >= 3 && kept;
+/** Beats per scene and their length in ms: inbox, read, match, enter, approve. */
+const BEATS = [5, 5, 6, 9, 0];
+const PACE = [620, 800, 850, 800, 0];
+const HOLD = 1300;
+const ENTER = 3;
+const REVIEW = 4;
 
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Window in macOS style for everything that belongs to mail and Somicus. */
+function MacWindow({ title, show, className, children }: { title: string; show: boolean; className?: string; children: ReactNode }) {
   return (
-    <div className="border border-[#8b8b8b] bg-[#d6d3ce] font-[Tahoma,Verdana,sans-serif] text-[13px] leading-[1.35] tracking-normal text-black shadow-[0_18px_40px_rgba(0,0,0,0.18)]">
-      <div className="flex items-center justify-between bg-[#33527f] px-2 py-1 font-bold text-white">
-        <span>{copy.title}</span>
-        <span aria-hidden="true" className="flex gap-0.5">
-          {["_", "□", "×"].map((c) => (
-            <span key={c} className="grid h-[17px] w-[19px] place-items-center bg-[#d6d3ce] text-[11px] leading-none text-black">
-              {c}
-            </span>
-          ))}
-        </span>
-      </div>
-      <div className="flex flex-wrap gap-x-4 px-2 py-1">
-        {copy.menu.map((m) => (
-          <span key={m}>{m}</span>
-        ))}
-      </div>
-      <div className="grid gap-1.5 px-3 py-2 sm:grid-cols-2 sm:gap-x-5">
-        {form.map((f) => {
-          const on = creating && step >= f.at;
-          return (
-            <div key={f.label} className="grid grid-cols-[72px_minmax(0,1fr)] items-center">
-              <span>{f.label}</span>
-              <span
-                className={clsx(
-                  "h-[24px] truncate border border-t-[#6f6f6f] border-r-white border-b-white border-l-[#6f6f6f] bg-white px-1.5 leading-[22px] outline-2 outline-offset-0 transition-[outline-color] duration-300",
-                  creating && step === f.at && decision === "open" ? "outline-violet" : "outline-transparent",
-                )}
-              >
-                <span className="typed" data-on={on}>
-                  {on || step === 0 ? f.value : ""}
-                </span>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="m-3 mt-1 border border-t-[#6f6f6f] border-r-white border-b-white border-l-[#6f6f6f] bg-white">
-        <table className="w-full table-fixed border-collapse text-left">
-          <thead className="bg-[#e6e3de]">
-            <tr>
-              {copy.columns.map((c, i) => (
-                <th key={c} className={clsx("truncate px-1.5 py-1 font-normal", ["w-[16%]", "w-[38%]", "w-[23%]", "w-[23%]"][i])}>
-                  {c}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {copy.rows.map((row, i) => {
-              const found = (kind === "report" && step >= 3 && i < 3) || (kind === "move" && step >= 2 && i === 1);
-              return (
-                <tr key={row.no} className={clsx("transition-colors duration-300", found && "bg-mid")}>
-                  <td className="px-1.5 py-[5px]">{row.no}</td>
-                  <td className="truncate px-1.5">{row.customer}</td>
-                  <td className={clsx("px-1.5 transition-colors", kind === "report" && step >= 2 && "bg-violet/15 font-bold")}>
-                    {row.open}
-                  </td>
-                  <td className={clsx("px-1.5", i === 1 && moved && "font-bold")}>
-                    {i === 1 && moved ? copy.movedDate : row.date}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+    <div
+      aria-hidden={!show}
+      className={clsx(
+        "absolute overflow-hidden rounded-[18px] bg-white shadow-[0_24px_60px_rgba(35,15,90,0.28)] transition-[opacity,transform,visibility] duration-500",
+        show ? "visible opacity-100" : "invisible translate-y-6 scale-[0.96] opacity-0",
+        className,
+      )}
+    >
+      <p className="bg-fog px-5 py-2.5 text-center text-[0.9375rem] font-semibold text-ink">{title}</p>
+      {children}
     </div>
   );
 }
 
-const CORNERS = [
-  "top-0 left-0",
-  "top-0 right-0 rotate-90",
-  "right-0 bottom-0 rotate-180",
-  "bottom-0 left-0 -rotate-90",
-];
+const inset = "border border-t-[#6f6f6f] border-r-white border-b-white border-l-[#6f6f6f] bg-white";
 
-/** Visitors pick an incoming task and watch Somicus do it in the old software. */
-export function HeroDemo({ copy }: { copy: LandingCopy["demo"] }) {
-  const [task, setTask] = useState(0);
-  /** 0 = prompt sent, 1..n = working steps, n+1 = answer. Starts finished for visitors without JS. */
-  const [step, setStep] = useState(99);
+function OldButton({ children, target, pressed }: { children: ReactNode; target?: string; pressed?: boolean }) {
+  return (
+    <span
+      data-target={target}
+      className={clsx(
+        "border px-3 py-0.5",
+        pressed
+          ? "border-t-[#6f6f6f] border-r-white border-b-white border-l-[#6f6f6f] bg-[#c4c0ba]"
+          : "border-t-white border-r-[#6f6f6f] border-b-[#6f6f6f] border-l-white bg-[#d6d3ce]",
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** One incoming email, followed from the inbox to the approved order inside an old program. */
+export function HeroDemo({ copy }: { copy: DemoCopy }) {
+  // Starts at the finished state, so the page is complete without JS.
+  const [scene, setScene] = useState(REVIEW);
+  const [beat, setBeat] = useState(99);
+  const [playing, setPlaying] = useState(false);
   const [decision, setDecision] = useState<Decision>("open");
+  const [pointer, setPointer] = useState({ x: 0, y: 0, flip: false });
   const stageRef = useRef<HTMLDivElement>(null);
-  const timer = useRef(0);
+  const deskRef = useRef<HTMLDivElement>(null);
 
-  const current = copy.tasks[task] ?? copy.tasks[0];
-  const finished = step > current.log.length;
+  /** A click before the automatic start wins over it. */
+  const touchedRef = useRef(false);
 
-  const play = (next: number) => {
-    window.clearInterval(timer.current);
-    setTask(next);
+  const go = (next: number) => {
+    touchedRef.current = true;
     setDecision("open");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setStep(99);
+    setScene(next);
+    if (reduced()) {
+      setBeat(99);
       return;
     }
-    const last = copy.tasks[next].log.length + 1;
-    let s = 0;
-    setStep(0);
-    timer.current = window.setInterval(() => {
-      s += 1;
-      setStep(s);
-      if (s >= last) window.clearInterval(timer.current);
-    }, 950);
+    setBeat(0);
+    setPlaying(true);
   };
 
-  const playRef = useRef(play);
+  // Clock: next beat, then next scene. The last scene waits for the visitor.
   useEffect(() => {
-    playRef.current = play;
-  });
+    if (!playing || scene === REVIEW) return;
+    const last = beat >= BEATS[scene];
+    const id = window.setTimeout(
+      () => {
+        if (last) {
+          setScene(scene + 1);
+          setBeat(0);
+        } else setBeat(beat + 1);
+      },
+      last ? HOLD : PACE[scene],
+    );
+    return () => window.clearTimeout(id);
+  }, [playing, scene, beat]);
 
+  // Play only while the simulation is on screen
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage || reduced()) return;
+    let started = false;
+    let wait = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        window.setTimeout(() => playRef.current(0), 900);
+        if (!entry?.isIntersecting) {
+          setPlaying(false);
+          return;
+        }
+        if (started) {
+          setPlaying(true);
+          return;
+        }
+        started = true;
+        wait = window.setTimeout(() => {
+          if (touchedRef.current) return;
+          setScene(0);
+          setBeat(0);
+          setPlaying(true);
+        }, 700);
       },
-      { threshold: 0.2 },
+      { threshold: 0.15 },
     );
     observer.observe(stage);
     return () => {
       observer.disconnect();
-      window.clearInterval(timer.current);
+      window.clearTimeout(wait);
     };
   }, []);
 
@@ -171,118 +134,305 @@ export function HeroDemo({ copy }: { copy: LandingCopy["demo"] }) {
     stage.style.setProperty("--p", clamp(1 - top / (window.innerHeight * 0.7)).toFixed(3));
   });
 
+  const entering = scene === ENTER;
+  const dialogOpen = entering && beat >= 1 && beat < 9;
+  /** Beats 2 to 6 fill the five fields. */
+  const typing = beat - 2;
+  const target = !entering ? null : beat < 2 ? "new" : beat < 7 ? `f${typing}` : "save";
+
+  // Move the Somicus pointer to the control it uses next
+  useIsoLayoutEffect(() => {
+    const desk = deskRef.current;
+    const el = target ? desk?.querySelector<HTMLElement>(`[data-target="${target}"]`) : null;
+    if (!desk || !el) return;
+    const d = desk.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const zoom = d.width / desk.offsetWidth || 1;
+    setPointer({
+      x: (r.left - d.left + Math.min(r.width * 0.55, 150)) / zoom,
+      y: (r.top - d.top + r.height * 0.6) / zoom,
+      flip: target === "save",
+    });
+  }, [target]);
+
+  const saved = (entering && beat >= 9) || (scene === REVIEW && decision !== "discarded");
+  const { legacy, review } = copy;
+
   return (
-    <div className="mx-auto max-w-[1360px]">
-      <div
-        ref={stageRef}
-        role="group"
-        aria-label={copy.aria}
-        className="stage rounded-[28px] lg:min-h-[500px] bg-mid p-4 sm:rounded-[40px] sm:p-7 lg:p-8"
-      >
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,0.64fr)_minmax(0,1.26fr)] lg:items-start">
-          {/* Incoming work */}
-          <div>
-            <p className="mb-3 text-center text-[1rem] font-semibold text-ink">{copy.inbox}</p>
-            <div className="grid gap-2.5 text-[1rem] leading-[1.35]">
-              {copy.tasks.map((t, i) => {
-                const active = i === task;
-                return (
-                  <div
-                    key={t.source}
-                    className={clsx(
-                      "rounded-[20px] transition-[background-color,box-shadow] duration-300",
-                      active ? "bg-white shadow-[0_18px_40px_rgba(70,40,150,0.16)]" : "bg-white/55 hover:bg-white/80",
-                    )}
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => play(i)}
-                      className="block w-full rounded-[20px] px-4 py-3 text-left"
+    <div className="mx-auto max-w-[1120px]">
+      <div ref={stageRef} role="group" aria-label={copy.aria} className="stage rounded-[28px] bg-mid p-3 sm:rounded-[36px] sm:p-5">
+        <div className="flex gap-0.5 rounded-[16px] bg-white/55 p-1 sm:rounded-full">
+          {copy.steps.map((s, i) => (
+            <button
+              key={s.label}
+              type="button"
+              aria-current={i === scene ? "step" : undefined}
+              onClick={() => go(i)}
+              className={clsx(
+                "min-h-[44px] flex-auto rounded-[12px] px-1.5 text-[0.75rem] sm:flex-1 font-medium tracking-[-0.02em] transition-colors duration-200 sm:rounded-full sm:text-[1rem]",
+                i === scene ? "bg-violet text-white" : i < scene ? "bg-white text-ink" : "text-ink hover:bg-white/60",
+              )}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+
+        <p key={scene} className="pop mx-auto flex min-h-[3.4rem] max-w-[36em] items-center justify-center py-1.5 text-center text-[1.0625rem] leading-[1.35] font-medium text-balance text-ink sm:text-[1.25rem]">
+          {copy.steps[scene].caption}
+        </p>
+
+        <div ref={deskRef} className="relative h-[430px] sm:h-[384px]">
+          {/* The old program is always there, everything else happens around it */}
+          <div
+            className={clsx(
+              "absolute inset-x-0 top-0 bottom-0 flex flex-col border border-[#8b8b8b] bg-[#d6d3ce] font-[Tahoma,Verdana,sans-serif] text-[13px] leading-[1.35] tracking-normal text-black transition-[filter,opacity] duration-500 sm:text-[14px]",
+              scene < ENTER && "opacity-55",
+            )}
+          >
+            <div className="flex items-center justify-between bg-[#33527f] px-2 py-1 font-bold text-white">
+              <span>{legacy.title}</span>
+              <span aria-hidden="true" className="flex gap-0.5">
+                {["_", "□", "×"].map((c) => (
+                  <span key={c} className="grid h-[17px] w-[19px] place-items-center bg-[#d6d3ce] text-[11px] leading-none text-black">
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </div>
+            <div className="flex gap-x-4 overflow-hidden px-2 py-1">
+              {legacy.menu.map((m) => (
+                <span key={m}>{m}</span>
+              ))}
+            </div>
+            <div className="flex gap-1.5 px-2 pb-2">
+              <OldButton target="new" pressed={entering && beat === 1}>
+                {legacy.buttons.new}
+              </OldButton>
+              <OldButton>{legacy.buttons.search}</OldButton>
+            </div>
+            <div className={clsx("mx-2 mb-2 flex-1 overflow-hidden", inset)}>
+              <table className="w-full table-fixed border-collapse text-left">
+                <thead className="bg-[#e6e3de]">
+                  <tr>
+                    {legacy.columns.map((c, i) => (
+                      <th key={c} className={clsx("truncate px-2 py-1 font-normal", ["w-[15%]", "w-[33%]", "w-[30%]", "w-[22%]"][i])}>
+                        {c}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {saved ? (
+                    <tr className="bg-mid font-bold">
+                      {[...legacy.newRow, decision === "approved" ? legacy.approved : legacy.draft].map((c, i) => (
+                        <td key={i} className="truncate px-2 py-1.5">
+                          {c}
+                        </td>
+                      ))}
+                    </tr>
+                  ) : null}
+                  {legacy.rows.map((row) => (
+                    <tr key={row[0]}>
+                      {row.map((c, i) => (
+                        <td key={i} className="truncate px-2 py-1.5">
+                          {c}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* New order form, opened and filled by Somicus */}
+            <div
+              aria-hidden={!dialogOpen}
+              className={clsx(
+                "absolute top-[72px] left-1/2 w-[92%] max-w-[480px] -translate-x-1/2 border border-[#5d5d5d] bg-[#d6d3ce] shadow-[0_18px_40px_rgba(0,0,0,0.3)]",
+                dialogOpen ? "visible" : "invisible",
+              )}
+            >
+              <p className="bg-[#33527f] px-2 py-1 font-bold text-white">{legacy.dialog}</p>
+              <div className="grid gap-1.5 p-3.5">
+                {legacy.fields.map((f, i) => (
+                  <div key={f.label} className="grid grid-cols-[88px_minmax(0,1fr)] items-center">
+                    <span>{f.label}</span>
+                    <span
+                      data-target={`f${i}`}
+                      className={clsx(
+                        "h-[28px] truncate px-2 leading-[26px] outline-2",
+                        inset,
+                        dialogOpen && typing === i ? "outline-violet" : "outline-transparent",
+                      )}
                     >
-                      <span className="flex items-center justify-between gap-3">
-                        <span className="font-semibold text-ink">{t.source}</span>
-                        <span
-                          className={clsx(
-                            "rounded-full px-2.5 py-0.5 text-[0.875rem] font-medium",
-                            t.urgent ? "bg-[#c4291c] text-white" : "bg-[#e3e3e8] text-ink",
-                          )}
-                        >
-                          {t.urgency}
-                        </span>
+                      <span className="typed" data-on={dialogOpen && typing >= i}>
+                        {f.value}
                       </span>
-                      <span className="mt-1 block">{t.text}</span>
-                    </button>
-                    {active ? (
-                      <div aria-live="polite">
-                        {finished ? (
-                          <div className="pop mx-2 mb-2 rounded-[14px] bg-fog p-3">
-                            <p className="px-1 font-medium text-ink">
-                              {decision === "approved"
-                                ? current.done
-                                : decision === "discarded"
-                                  ? copy.discarded
-                                  : current.reply}
-                            </p>
-                            {current.confirm && decision === "open" ? (
-                              <div role="group" aria-label={current.confirm} className="mt-3 flex gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => setDecision("discarded")}
-                                  className="min-h-[44px] flex-1 rounded-[12px] bg-[#e3e3e8] font-medium text-ink hover:bg-[#d8d8de]"
-                                >
-                                  {copy.discard}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setDecision("approved")}
-                                  className="min-h-[44px] flex-1 rounded-[12px] bg-violet font-medium text-white hover:bg-[#5c31bd]"
-                                >
-                                  {copy.approve}
-                                </button>
-                              </div>
-                            ) : null}
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : null}
+                    </span>
                   </div>
+                ))}
+                <div className="mt-1 flex justify-end">
+                  <OldButton target="save" pressed={beat === 8}>
+                    {legacy.buttons.save}
+                  </OldButton>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 1 Inbox: labels appear, then the urgent message moves up */}
+          <MacWindow title={copy.inbox.title} show={scene === 0} className="inset-x-3 top-8 mx-auto max-w-[540px] sm:top-6">
+            <ul className="relative m-3 h-[264px]">
+              {copy.inbox.items.map((item, i) => {
+                const place = beat >= 4 ? item.rank : i;
+                const urgent = item.rank === 0;
+                return (
+                  <li
+                    key={item.source}
+                    className={clsx(
+                      "absolute inset-x-0 top-0 rounded-[14px] px-4 py-3 transition-[transform,background-color] duration-700",
+                      urgent && beat >= 4 ? "z-10 bg-lilac" : "bg-fog",
+                    )}
+                    style={{ transform: `translateY(${place * 90}px)` }}
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="font-semibold text-ink">{item.source}</span>
+                      <span
+                        className={clsx(
+                          "rounded-full px-2.5 py-0.5 text-[0.875rem] font-medium transition-opacity duration-300",
+                          urgent ? "bg-[#c4291c] text-white" : "bg-[#dfdfe5] text-ink",
+                          beat > i ? "opacity-100" : "opacity-0",
+                        )}
+                      >
+                        {item.urgency}
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block truncate text-[1rem]">{item.text}</span>
+                  </li>
                 );
               })}
-            </div>
-          </div>
+            </ul>
+          </MacWindow>
 
-          {/* Somicus */}
-          <div>
-            <p className="mb-3 text-center text-[1rem] font-semibold text-violet">{copy.layer}</p>
-            <div className="relative p-6">
-              {CORNERS.map((c) => (
-                <svg key={c} aria-hidden="true" viewBox="0 0 40 40" className={clsx("absolute h-10 w-10", c)}>
-                  <path d="M4 36V18A14 14 0 0 1 18 4H36" fill="none" stroke="#6e3fd8" strokeWidth="7" strokeLinecap="round" />
-                </svg>
+          {/* 2 Read: the logo colour marks what matters */}
+          <MacWindow title={copy.mail.subject} show={scene === 1} className="inset-x-3 top-8 mx-auto max-w-[600px] sm:top-8">
+            <div className="p-5 text-ink sm:p-7">
+              <p className="text-[1.0625rem] font-semibold">
+                <span className="demo-mark" data-on={beat >= 1}>
+                  {copy.mail.from}
+                </span>
+              </p>
+              <p className="mt-4 text-[1.125rem] leading-[1.75] sm:text-[1.25rem]">
+                {copy.mail.body.map((part, i) =>
+                  part.mark ? (
+                    <span key={i} className="demo-mark" data-on={beat >= (i + 1) / 2 + 1}>
+                      {part.text}
+                    </span>
+                  ) : (
+                    <span key={i}>{part.text}</span>
+                  ),
+                )}
+              </p>
+            </div>
+          </MacWindow>
+
+          {/* 3 Match */}
+          <MacWindow title={copy.match.title} show={scene === 2} className="inset-x-3 top-4 mx-auto max-w-[620px] sm:top-4">
+            <dl className="grid gap-1.5 p-3">
+              {copy.match.rows.map((row, i) => (
+                <div
+                  key={row.label}
+                  className={clsx(
+                    "grid grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] items-center gap-3 rounded-[12px] px-4 py-1.5 leading-[1.25] transition-[opacity,transform] duration-500",
+                    row.open ? "bg-[#fff1cc]" : "bg-fog",
+                    beat > i ? "opacity-100" : "translate-y-3 opacity-0",
+                  )}
+                >
+                  <dt>
+                    <span className="block text-[0.875rem]">{row.label}</span>
+                    <span className="block text-[1rem] font-semibold text-ink">{row.value}</span>
+                  </dt>
+                  <dd className="text-[0.9375rem] font-medium text-ink sm:text-[1rem]">{row.note}</dd>
+                </div>
               ))}
-              <ol className="grid gap-2.5 text-[1rem] leading-[1.3] text-ink">
-                {current.log.map((line, i) => (
-                  <li
-                    key={line}
-                    className={clsx(
-                      "rounded-[14px] px-3.5 py-2.5 transition-[background-color,opacity] duration-300",
-                      // Phones show only the step in progress, so the old software stays in view
-                      i !== Math.min(Math.max(step - 1, 0), current.log.length - 1) && "max-md:hidden",
-                      step === i + 1 ? "bg-violet text-white" : step > i + 1 ? "bg-white" : "opacity-45",
-                    )}
-                  >
-                    {line}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
+            </dl>
+          </MacWindow>
 
-          {/* Existing software */}
-          <div className="md:col-span-2 lg:col-span-1">
-            <p className="mb-3 text-center text-[1rem] font-semibold text-ink">{copy.software}</p>
-            <LegacyWindow copy={copy.legacy} kind={current.kind} step={step} decision={decision} />
+          {/* 5 Approve */}
+          <MacWindow
+            title={decision === "open" ? review.title : legacy.title}
+            show={scene === REVIEW}
+            className={clsx("inset-x-3 bottom-3 mx-auto", decision === "open" ? "max-w-[620px]" : "max-w-[440px]")}
+          >
+            {decision === "open" ? (
+              <div className="p-3">
+                <div className="grid grid-cols-2 gap-x-3 px-4 pb-1.5 text-[0.875rem]">
+                  <span>{review.source}</span>
+                  <span>{review.entry}</span>
+                </div>
+                <ul className="grid gap-1">
+                  {review.rows.map((row) => (
+                    <li
+                      key={row.source}
+                      className={clsx(
+                        "grid grid-cols-2 gap-x-3 rounded-[10px] px-4 py-1.5 text-[0.9375rem] leading-[1.3] text-ink sm:text-[1rem]",
+                        row.open ? "bg-[#fff1cc]" : "bg-fog",
+                      )}
+                    >
+                      <span>{row.source}</span>
+                      <span className="font-semibold">{row.entry}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDecision("discarded")}
+                    className="min-h-[46px] flex-1 rounded-[13px] bg-[#e3e3e8] font-medium text-ink hover:bg-[#d8d8de]"
+                  >
+                    {review.discard}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDecision("approved")}
+                    className="min-h-[46px] flex-1 rounded-[13px] bg-violet font-medium text-white hover:bg-[#5c31bd]"
+                  >
+                    {review.approve}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="p-5 text-center" role="status">
+                <p className="text-[1.125rem] font-semibold text-ink">
+                  {decision === "approved" ? review.approvedText : review.discardedText}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => go(0)}
+                  className="mt-4 min-h-[46px] w-full rounded-[13px] bg-violet font-medium text-white hover:bg-[#5c31bd]"
+                >
+                  {review.replay}
+                </button>
+              </div>
+            )}
+          </MacWindow>
+
+          {/* 4 Enter: Somicus at work, shown as a named pointer */}
+          <div
+            aria-hidden="true"
+            className={clsx(
+              "pointer-events-none absolute top-0 left-0 z-20 transition-[transform,opacity] duration-500 ease-out",
+              entering && beat < 9 ? "opacity-100" : "opacity-0",
+            )}
+            style={{ transform: `translate(${pointer.x}px, ${pointer.y}px)` } as CSSProperties}
+          >
+            <svg viewBox="0 0 20 20" className="h-5 w-5">
+              <path d="M2 2l6.5 16 2.6-6.9L18 8.5z" fill="#6e3fd8" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+            </svg>
+            <span className={clsx("block w-fit rounded-full bg-violet px-3 py-1 text-[0.875rem] font-semibold text-white", pointer.flip ? "-ml-16" : "ml-4")}>
+              Somicus
+            </span>
           </div>
         </div>
       </div>

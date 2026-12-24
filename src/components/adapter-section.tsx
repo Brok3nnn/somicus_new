@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
-import type { AdapterExample, LandingCopy } from "@/content/copy";
+import type { LandingCopy, RouteExample } from "@/content/copy";
 import { clamp, useScrollFrame } from "@/lib/use-scroll-frame";
 
 /** Three invented old programs that look nothing alike. */
@@ -18,39 +18,66 @@ const SKINS = [
     field: "bg-[#0e2a1c]",
   },
   {
-    frame: "rounded-t-lg border-4 border-[#2f63c8] bg-[#ece9d8] font-[Verdana,Tahoma,sans-serif] text-black",
+    frame: "border border-[#2f63c8] bg-[#ece9d8] font-[Verdana,Tahoma,sans-serif] text-black",
     title: "bg-[#2f63c8] text-white font-bold",
     field: "bg-white border border-[#7f9db9]",
   },
 ];
 
-function OldProgram({ example, skin, step }: { example: AdapterExample; skin: (typeof SKINS)[number]; step: number }) {
+/** Which step of the route is active while field i is written. Typing is one step in the first two programs. */
+const stepAt = (route: number, step: number) => (route === 2 ? step - 1 : step === 1 ? 0 : step <= 4 ? 1 : 2);
+
+function Route({ example, index, step }: { example: RouteExample; index: number; step: number }) {
+  const skin = SKINS[index];
+  const active = step < 1 ? -1 : step > 5 ? 3 : stepAt(index, step);
+  /** The import fills line by line with its steps, the others after the form is open. */
+  const shown = index === 2 ? step - 1 : step - 2;
+
   return (
-    <div className={clsx("text-[14px] leading-[1.4] tracking-normal shadow-[0_18px_40px_rgba(0,0,0,0.14)]", skin.frame)}>
-      <p className={clsx("px-3 py-1.5", skin.title)}>{example.title}</p>
-      <div className="grid gap-3 p-4">
-        {example.fields.map((f, i) => (
-          <div key={f.label}>
-            <span className="mb-1 block">{f.label}</span>
-            <span
-              className={clsx(
-                "block h-[32px] truncate px-2 leading-[30px] outline-2 transition-[outline-color] duration-300",
-                skin.field,
-                step === i + 1 ? "outline-violet" : "outline-transparent",
-              )}
-            >
-              <span className="typed" data-on={step > i}>
-                {f.value}
-              </span>
-            </span>
-          </div>
+    <div className="flex flex-col rounded-[28px] bg-white p-5">
+      <h3 className="px-1 text-[1.25rem] font-semibold tracking-[-0.02em] text-ink">{example.route}</h3>
+      <ol className="mt-3 grid gap-1 text-[1rem] leading-[1.3]">
+        {example.steps.map((s, i) => (
+          <li
+            key={s}
+            className={clsx(
+              "rounded-[11px] px-3.5 py-2 transition-colors duration-300",
+              i === active ? "bg-violet font-medium text-white" : i < active ? "bg-lilac text-ink" : "bg-fog",
+            )}
+          >
+            {s}
+          </li>
         ))}
+      </ol>
+      <div className={clsx("mt-4 text-[14px] leading-[1.4] tracking-normal", skin.frame)}>
+        <p className={clsx("px-3 py-1.5", skin.title)}>{example.title}</p>
+        <div className="grid gap-2 p-3">
+          {example.lines.map((line, i) => (
+            <div key={line.label} className="grid grid-cols-[84px_minmax(0,1fr)] items-center">
+              <span>{line.label}</span>
+              <span
+                className={clsx(
+                  "block h-[30px] truncate px-2 leading-[28px] outline-2 transition-[outline-color] duration-300",
+                  skin.field,
+                  shown === i && step <= 5 ? "outline-violet" : "outline-transparent",
+                )}
+              >
+                <span className="typed" data-on={shown >= i}>
+                  {line.value}
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-/** One command from the AI fills three different programs while the visitor scrolls. */
+/** Same condition as .pin-scene in globals.css */
+const isPinned = () => window.matchMedia("(min-width: 1024px) and (min-height: 700px)").matches;
+
+/** The same order reaches three different programs, each on its own route, while the visitor scrolls. */
 export function AdapterSection({ copy }: { copy: LandingCopy["workflow"] }) {
   const ref = useRef<HTMLElement>(null);
   const [step, setStep] = useState(9);
@@ -60,35 +87,59 @@ export function AdapterSection({ copy }: { copy: LandingCopy["workflow"] }) {
     if (!el) return;
     const vh = window.innerHeight;
     const r = el.getBoundingClientRect();
-    const pinned = r.height > vh * 2.2 && window.innerWidth >= 1024;
-    const p = pinned ? clamp(-r.top / (r.height - vh)) : clamp((vh * 0.6 - r.top) / (r.height * 0.7));
-    setStep(Math.floor(p * 6));
+    if (isPinned()) setStep(Math.floor(clamp(-r.top / (r.height - vh)) * 7.5));
   });
+
+  // Small screens have no pinned scene: there the routes play once by themselves
+  useEffect(() => {
+    const el = ref.current?.querySelector("[data-routes]");
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (isPinned()) return;
+        if (!entry?.isIntersecting) {
+          setStep(0);
+          return;
+        }
+        observer.disconnect();
+        let s = 0;
+        timer = window.setInterval(() => {
+          s += 1;
+          setStep(s);
+          if (s >= 7) window.clearInterval(timer);
+        }, 850);
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, []);
 
   return (
     <section ref={ref} id="workflow" aria-labelledby="workflow-heading" className="pin-scene bg-fog">
-      <div className="pin-stage flex flex-col justify-center px-5 pt-24 pb-16 sm:px-10">
+      <div className="pin-stage flex flex-col justify-center px-5 pt-20 pb-10 max-lg:py-24 sm:px-10">
         <div className="mx-auto w-full max-w-[1160px]">
           <h2 id="workflow-heading" className="display text-center">
             {copy.h2}
           </h2>
-          <p className="mx-auto mt-5 max-w-[36em] text-center text-[1.25rem] text-balance">{copy.text}</p>
+          <p className="mx-auto mt-4 max-w-[36em] text-center text-[1.25rem] leading-[1.42] text-balance">{copy.text}</p>
 
-          <div className="mt-10 flex flex-col items-center gap-3">
-            <p className="rounded-[22px] rounded-br-[6px] bg-violet px-6 py-3.5 text-[1.25rem] font-medium text-white">
-              {copy.command}
-            </p>
-            <p className={clsx("text-[1rem] font-semibold text-violet transition-opacity duration-300", step < 1 && "opacity-30")}>
-              {copy.layer}
-            </p>
+          <div className="mx-auto mt-7 flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-[24px] bg-violet p-2 text-white">
+            <p className="px-4 py-1.5 text-[1.125rem] font-semibold">{copy.task}</p>
+            {copy.facts.map((fact) => (
+              <span key={fact} className="rounded-[16px] bg-white px-4 py-1.5 text-[1rem] font-medium text-ink">
+                {fact}
+              </span>
+            ))}
           </div>
 
-          <div className="mt-6 grid gap-8 md:grid-cols-3 md:gap-6">
-            {copy.examples.map((example, i) => (
-              <div key={example.trade}>
-                <OldProgram example={example} skin={SKINS[i]} step={step} />
-                <p className="mt-4 text-center text-[1rem] font-medium text-ink">{example.trade}</p>
-              </div>
+          <div data-routes className="mt-6 grid gap-4 md:grid-cols-3">
+            {copy.routes.map((example, i) => (
+              <Route key={example.route} example={example} index={i} step={step} />
             ))}
           </div>
         </div>

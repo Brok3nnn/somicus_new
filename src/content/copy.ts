@@ -1,33 +1,44 @@
 import type { Locale } from "@/lib/site";
 
-export interface DemoTask {
-  /** What happens in the old program: new order, moved date or a report. */
-  kind: "create" | "move" | "report";
-  source: string;
-  urgency: string;
-  urgent?: boolean;
-  text: string;
-  /** What Somicus does in the old software, one line per step. */
-  log: string[];
-  reply: string;
-  confirm?: string;
-  done?: string;
+export interface DemoCopy {
+  aria: string;
+  steps: { label: string; caption: string }[];
+  /** In order of arrival; `rank` is the place after sorting by urgency. */
+  inbox: { title: string; items: { source: string; text: string; urgency: string; rank: number }[] };
+  mail: { from: string; subject: string; body: { text: string; mark?: boolean }[] };
+  match: { title: string; rows: { label: string; value: string; note: string; open?: boolean }[] };
+  legacy: {
+    title: string;
+    menu: string[];
+    buttons: { new: string; search: string; save: string };
+    columns: string[];
+    rows: string[][];
+    dialog: string;
+    fields: { label: string; value: string }[];
+    newRow: string[];
+    draft: string;
+    approved: string;
+  };
+  review: {
+    title: string;
+    source: string;
+    entry: string;
+    rows: { source: string; entry: string; open?: boolean }[];
+    approve: string;
+    discard: string;
+    approvedText: string;
+    discardedText: string;
+    replay: string;
+  };
+  note: string;
 }
 
-export interface LegacyLabels {
+export interface RouteExample {
+  route: string;
   title: string;
-  menu: string[];
-  fields: { customer: string; address: string; job: string; status: string };
-  values: { customer: string; address: string; job: string; draft: string; approved: string };
-  columns: string[];
-  rows: { no: string; customer: string; open: string; date: string }[];
-  movedDate: string;
-}
-
-export interface AdapterExample {
-  trade: string;
-  title: string;
-  fields: { label: string; value: string }[];
+  lines: { label: string; value: string }[];
+  /** How this adapter gets the order into the program. */
+  steps: string[];
 }
 
 export interface EngineBlock {
@@ -39,26 +50,14 @@ export interface EngineBlock {
 export interface LandingCopy {
   meta: { title: string; description: string };
   hero: { h1: string; text: string; button: string; link: string; pilotLine: string };
-  demo: {
-    aria: string;
-    inbox: string;
-    layer: string;
-    software: string;
-    ready: string;
-    approve: string;
-    discard: string;
-    discarded: string;
-    note: string;
-    tasks: DemoTask[];
-    legacy: LegacyLabels;
-  };
+  demo: DemoCopy;
   mission: { h2: string; text: string; points: { lead: string; body: string }[] };
   workflow: {
     h2: string;
     text: string;
-    command: string;
-    layer: string;
-    examples: AdapterExample[];
+    task: string;
+    facts: string[];
+    routes: RouteExample[];
   };
   engine: {
     h2: string;
@@ -106,65 +105,85 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     demo: {
       aria: "Interaktive Simulation",
-      inbox: "Eingang im Betrieb",
-      layer: "Somicus",
-      software: "Ihre bestehende Software",
-      ready: "Bereit",
-      approve: "Freigeben",
-      discard: "Verwerfen",
-      discarded: "Verworfen. In der Software wurde nichts geändert.",
-      note: "Simulation zum Ausprobieren. So soll Somicus arbeiten.",
-      tasks: [
-        {
-          kind: "create",
-          source: "E‑Mail",
-          urgency: "Dringend",
-          urgent: true,
-          text: "Therme ausgefallen, Musterstraße 12. Bitte rasch um einen Termin.",
-          log: ["Erkennt einen Heizungsausfall", "Findet den Kunden", "Trägt den Auftrag ein", "Speichert als Entwurf"],
-          reply: "Auftrag 2041 ist als Entwurf angelegt und als dringend markiert.",
-          confirm: "Auftrag 2041 freigeben?",
-          done: "Auftrag 2041 ist freigegeben.",
-        },
-        {
-          kind: "move",
-          source: "Kundenformular",
-          urgency: "Heute",
-          text: "Bitte den Auftrag 1992 auf Mittwoch, 8 Uhr verschieben.",
-          log: ["Erkennt eine Terminänderung", "Findet den Auftrag 1992", "Bereitet den neuen Termin vor"],
-          reply: "Der neue Termin ist vorbereitet.",
-          confirm: "Termin auf Mittwoch, 8 Uhr ändern?",
-          done: "Der Termin ist geändert.",
-        },
-        {
-          kind: "report",
-          source: "Kalender",
-          urgency: "Diese Woche",
-          text: "Jeden Freitag: Aufträge melden, die länger als 14 Tage offen sind.",
-          log: ["Öffnet die Auftragsliste", "Liest die Spalte Offen seit", "Stellt die Liste zusammen"],
-          reply: "Drei Aufträge sind länger als 14 Tage offen: 1987, 1992 und 2003.",
-        },
+      steps: [
+        { label: "Eingang", caption: "Somicus sortiert, was hereinkommt. Dringendes steht oben." },
+        { label: "Lesen", caption: "Somicus liest die E‑Mail und erkennt die wichtigen Angaben." },
+        { label: "Abgleichen", caption: "Somicus vergleicht sie mit Ihren Stammdaten. Fehlendes wird markiert." },
+        { label: "Eintragen", caption: "Somicus bedient Ihre Software und legt den Auftrag als Entwurf an." },
+        { label: "Freigeben", caption: "Ihr Team vergleicht E‑Mail und Entwurf und entscheidet." },
       ],
+      inbox: {
+        title: "Eingang",
+        items: [
+          { source: "Kalender", text: "Liste offener Aufträge für Freitag", urgency: "Diese Woche", rank: 2 },
+          { source: "Kundenformular", text: "Auftrag 1992 bitte auf Mittwoch verschieben", urgency: "Heute", rank: 1 },
+          { source: "E‑Mail", text: "Therme ausgefallen, Mieter ohne Heizung", urgency: "Dringend", rank: 0 },
+        ],
+      },
+      mail: {
+        from: "Hausverwaltung Beispiel",
+        subject: "Therme ausgefallen",
+        body: [
+          { text: "Guten Tag, in der " },
+          { text: "Musterstraße 12, Stiege 2", mark: true },
+          { text: " ist seit heute Früh die " },
+          { text: "Therme ausgefallen", mark: true },
+          { text: ". Die Mieter haben " },
+          { text: "keine Heizung", mark: true },
+          { text: ". Bitte schicken Sie so bald wie möglich jemanden vorbei." },
+        ],
+      },
+      match: {
+        title: "Somicus gleicht ab",
+        rows: [
+          { label: "Kunde", value: "Hausverwaltung Beispiel", note: "Gefunden als Nr. 3107" },
+          { label: "Adresse", value: "Musterstraße 12, Stiege 2", note: "Gehört zu diesem Kunden" },
+          { label: "Tätigkeit", value: "Therme prüfen", note: "Kein offener Auftrag dazu" },
+          { label: "Dringlichkeit", value: "Hoch", note: "Vorschlag, weil Heizung fehlt" },
+          { label: "Kontakt vor Ort", value: "Fehlt", note: "Bitte ergänzen", open: true },
+        ],
+      },
       legacy: {
         title: "Auftragsverwaltung",
         menu: ["Datei", "Bearbeiten", "Stammdaten", "Auftrag", "Hilfe"],
-        fields: { customer: "Kunde", address: "Adresse", job: "Tätigkeit", status: "Status" },
-        values: {
-          customer: "Hausverwaltung Beispiel",
-          address: "Musterstraße 12",
-          job: "Therme prüfen",
-          draft: "Entwurf",
-          approved: "Freigegeben",
-        },
-        columns: ["Nr.", "Kunde", "Offen seit", "Termin"],
+        buttons: { new: "Neu", search: "Suchen", save: "Speichern" },
+        columns: ["Nr.", "Kunde", "Tätigkeit", "Status"],
         rows: [
-          { no: "1987", customer: "Muster KG", open: "21 Tage", date: "Mo 9:00" },
-          { no: "1992", customer: "Beispiel GmbH", open: "18 Tage", date: "Di 14:00" },
-          { no: "2003", customer: "Café Muster", open: "16 Tage", date: "Do 10:00" },
-          { no: "2036", customer: "Muster Immobilien", open: "3 Tage", date: "Fr 8:00" },
+          ["1987", "Muster KG", "Wartung Heizung", "Offen"],
+          ["1992", "Beispiel GmbH", "Boiler tauschen", "Geplant"],
+          ["2003", "Café Muster", "Abfluss reinigen", "Offen"],
+          ["2036", "Muster Immobilien", "Wartung Therme", "Geplant"],
         ],
-        movedDate: "Mi 8:00",
+        dialog: "Neuer Auftrag",
+        fields: [
+          { label: "Kundennr.", value: "3107" },
+          { label: "Adresse", value: "Musterstraße 12, Stiege 2" },
+          { label: "Tätigkeit", value: "Therme prüfen" },
+          { label: "Priorität", value: "Hoch" },
+          { label: "Kontakt", value: "offen" },
+        ],
+        newRow: ["2041", "Hausverw. Beispiel", "Therme prüfen"],
+        draft: "Entwurf",
+        approved: "Freigegeben",
       },
+      review: {
+        title: "Auftrag 2041 freigeben?",
+        source: "In der E‑Mail",
+        entry: "Im Entwurf",
+        rows: [
+          { source: "Hausverwaltung Beispiel", entry: "Kunde 3107" },
+          { source: "Musterstraße 12, Stiege 2", entry: "Musterstraße 12, Stiege 2" },
+          { source: "Therme ausgefallen", entry: "Therme prüfen" },
+          { source: "keine Heizung", entry: "Priorität hoch" },
+          { source: "Kein Kontakt genannt", entry: "Kontakt offen", open: true },
+        ],
+        approve: "Freigeben",
+        discard: "Verwerfen",
+        approvedText: "Auftrag 2041 ist freigegeben.",
+        discardedText: "Der Entwurf wurde verworfen.",
+        replay: "Noch einmal ansehen",
+      },
+      note: "Simulation zum Ausprobieren. So soll Somicus arbeiten.",
     },
     mission: {
       h2: "Ihre Software kann bleiben",
@@ -185,37 +204,40 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     workflow: {
-      h2: "Eine Aufgabe, jede Software",
-      text: "Somicus versteht die Aufgabe. Der passende Adapter weiß, wo sie in der jeweiligen Software erledigt wird.",
-      command: "Neuen Auftrag anlegen",
-      layer: "Somicus übersetzt",
-      examples: [
+      h2: "Ein Auftrag, drei Wege",
+      text: "Jede Software funktioniert anders. Der Adapter kennt den passenden Weg, die Aufgabe bleibt dieselbe.",
+      task: "Auftrag anlegen",
+      facts: ["Kunde 3107", "Musterstraße 12", "Therme prüfen"],
+      routes: [
         {
-          trade: "Handwerk",
-          title: "Service 7",
-          fields: [
-            { label: "Kunde", value: "Hausverwaltung Beispiel" },
-            { label: "Arbeit", value: "Therme prüfen" },
-            { label: "Termin", value: "Montag, vormittags" },
+          route: "Über die Oberfläche",
+          title: "Auftragsverwaltung",
+          lines: [
+            { label: "Kundennr.", value: "3107" },
+            { label: "Adresse", value: "Musterstraße 12" },
+            { label: "Tätigkeit", value: "Therme prüfen" },
           ],
+          steps: ["Neu anklicken", "Felder ausfüllen", "Speichern und prüfen"],
         },
         {
-          trade: "Transport",
-          title: "DISPO",
-          fields: [
-            { label: "STRECKE", value: "WELS - PASSAU" },
-            { label: "LADUNG", value: "12 EUROPALETTEN" },
-            { label: "GEWICHT", value: "6.400 KG" },
+          route: "Über die Tastatur",
+          title: "AUFTRAG ERFASSEN",
+          lines: [
+            { label: "KDNR", value: "003107" },
+            { label: "ORT", value: "MUSTERSTR. 12" },
+            { label: "ARBEIT", value: "THERME PRUEFEN" },
           ],
+          steps: ["F2 für neuen Auftrag", "Werte eintippen", "F10 zum Speichern"],
         },
         {
-          trade: "Tischlerei",
-          title: "Werkstatt Plus",
-          fields: [
-            { label: "Angebot", value: "A-100" },
-            { label: "Positionen", value: "4 Türen" },
-            { label: "Ausführung", value: "Eiche, geölt" },
+          route: "Über einen Import",
+          title: "Datenimport",
+          lines: [
+            { label: "Datei", value: "auftrag_2041.xml" },
+            { label: "Gelesen", value: "1 Auftrag, 3 Felder" },
+            { label: "Ergebnis", value: "Entwurf angelegt" },
           ],
+          steps: ["Datei erzeugen", "Import starten", "Ergebnis prüfen"],
         },
       ],
     },
@@ -346,65 +368,85 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     demo: {
       aria: "Interactive simulation",
-      inbox: "Incoming work",
-      layer: "Somicus",
-      software: "Your existing software",
-      ready: "Ready",
-      approve: "Approve",
-      discard: "Discard",
-      discarded: "Discarded. Nothing was changed in the software.",
-      note: "A simulation to try out. This is how Somicus should work.",
-      tasks: [
-        {
-          kind: "create",
-          source: "Email",
-          urgency: "Urgent",
-          urgent: true,
-          text: "The boiler at Musterstraße 12 has stopped working. Please send someone soon.",
-          log: ["Detects a heating failure", "Finds the client", "Enters the order", "Saves it as a draft"],
-          reply: "Order 2041 is saved as a draft and marked as urgent.",
-          confirm: "Approve order 2041?",
-          done: "Order 2041 is approved.",
-        },
-        {
-          kind: "move",
-          source: "Customer form",
-          urgency: "Today",
-          text: "Please move order 1992 to Wednesday, 8:00.",
-          log: ["Detects a date change", "Finds order 1992", "Prepares the new date"],
-          reply: "The new date is prepared.",
-          confirm: "Change the date to Wednesday, 8:00?",
-          done: "The date is changed.",
-        },
-        {
-          kind: "report",
-          source: "Calendar",
-          urgency: "This week",
-          text: "Every Friday: report orders that have been open for more than 14 days.",
-          log: ["Opens the order list", "Reads the column Open for", "Puts the list together"],
-          reply: "Three orders have been open for more than 14 days: 1987, 1992 and 2003.",
-        },
+      steps: [
+        { label: "Inbox", caption: "Somicus sorts what comes in. Urgent work goes to the top." },
+        { label: "Read", caption: "Somicus reads the email and finds the important details." },
+        { label: "Match", caption: "Somicus compares them with your records. Missing details are marked." },
+        { label: "Enter", caption: "Somicus operates your software and saves the order as a draft." },
+        { label: "Approve", caption: "Your team compares the email with the draft and decides." },
       ],
+      inbox: {
+        title: "Inbox",
+        items: [
+          { source: "Calendar", text: "List of open orders for Friday", urgency: "This week", rank: 2 },
+          { source: "Customer form", text: "Please move order 1992 to Wednesday", urgency: "Today", rank: 1 },
+          { source: "Email", text: "Boiler not working, tenants without heating", urgency: "Urgent", rank: 0 },
+        ],
+      },
+      mail: {
+        from: "Beispiel Property Mgmt",
+        subject: "Boiler not working",
+        body: [
+          { text: "Hello, at " },
+          { text: "Musterstraße 12, staircase 2", mark: true },
+          { text: " the " },
+          { text: "boiler stopped working", mark: true },
+          { text: " this morning. The tenants have " },
+          { text: "no heating", mark: true },
+          { text: ". Please send someone as soon as possible." },
+        ],
+      },
+      match: {
+        title: "Somicus compares",
+        rows: [
+          { label: "Client", value: "Beispiel Property Mgmt", note: "Found as no. 3107" },
+          { label: "Address", value: "Musterstraße 12, staircase 2", note: "Belongs to this client" },
+          { label: "Job", value: "Check boiler", note: "No open order for this" },
+          { label: "Urgency", value: "High", note: "Suggested, no heating" },
+          { label: "On-site contact", value: "Missing", note: "Please add", open: true },
+        ],
+      },
       legacy: {
         title: "Order management",
         menu: ["File", "Edit", "Records", "Order", "Help"],
-        fields: { customer: "Client", address: "Address", job: "Job", status: "Status" },
-        values: {
-          customer: "Beispiel Property Mgmt",
-          address: "Musterstraße 12",
-          job: "Check boiler",
-          draft: "Draft",
-          approved: "Approved",
-        },
-        columns: ["No.", "Client", "Open for", "Date"],
+        buttons: { new: "New", search: "Search", save: "Save" },
+        columns: ["No.", "Client", "Job", "Status"],
         rows: [
-          { no: "1987", customer: "Muster KG", open: "21 days", date: "Mon 9:00" },
-          { no: "1992", customer: "Beispiel GmbH", open: "18 days", date: "Tue 14:00" },
-          { no: "2003", customer: "Café Muster", open: "16 days", date: "Thu 10:00" },
-          { no: "2036", customer: "Muster Immobilien", open: "3 days", date: "Fri 8:00" },
+          ["1987", "Muster KG", "Heating service", "Open"],
+          ["1992", "Beispiel GmbH", "Replace boiler", "Planned"],
+          ["2003", "Café Muster", "Clean drain", "Open"],
+          ["2036", "Muster Immobilien", "Boiler service", "Planned"],
         ],
-        movedDate: "Wed 8:00",
+        dialog: "New order",
+        fields: [
+          { label: "Client no.", value: "3107" },
+          { label: "Address", value: "Musterstraße 12, staircase 2" },
+          { label: "Job", value: "Check boiler" },
+          { label: "Priority", value: "High" },
+          { label: "Contact", value: "open" },
+        ],
+        newRow: ["2041", "Beispiel Prop. Mgmt", "Check boiler"],
+        draft: "Draft",
+        approved: "Approved",
       },
+      review: {
+        title: "Approve order 2041?",
+        source: "In the email",
+        entry: "In the draft",
+        rows: [
+          { source: "Beispiel Property Mgmt", entry: "Client 3107" },
+          { source: "Musterstraße 12, staircase 2", entry: "Musterstraße 12, staircase 2" },
+          { source: "boiler stopped working", entry: "Check boiler" },
+          { source: "no heating", entry: "High priority" },
+          { source: "No contact given", entry: "Contact open", open: true },
+        ],
+        approve: "Approve",
+        discard: "Discard",
+        approvedText: "Order 2041 is approved.",
+        discardedText: "The draft was discarded.",
+        replay: "Watch again",
+      },
+      note: "A simulation to try out. This is how Somicus should work.",
     },
     mission: {
       h2: "Keep the software you have",
@@ -425,37 +467,40 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     workflow: {
-      h2: "One task, any software",
-      text: "Somicus understands the task. The right adapter knows where to do it in each software.",
-      command: "Create a new order",
-      layer: "Somicus translates",
-      examples: [
+      h2: "One order, three routes",
+      text: "Every software works differently. The adapter knows the right route, and the task stays the same.",
+      task: "Create an order",
+      facts: ["Client 3107", "Musterstraße 12", "Check boiler"],
+      routes: [
         {
-          trade: "Trades",
-          title: "Service 7",
-          fields: [
-            { label: "Client", value: "Beispiel Property Mgmt" },
+          route: "Through the screen",
+          title: "Order management",
+          lines: [
+            { label: "Client no.", value: "3107" },
+            { label: "Address", value: "Musterstraße 12" },
             { label: "Job", value: "Check boiler" },
-            { label: "Date", value: "Monday morning" },
           ],
+          steps: ["Click New", "Fill in the fields", "Save and check"],
         },
         {
-          trade: "Transport",
-          title: "DISPO",
-          fields: [
-            { label: "ROUTE", value: "WELS - PASSAU" },
-            { label: "CARGO", value: "12 EURO PALLETS" },
-            { label: "WEIGHT", value: "6,400 KG" },
+          route: "Through the keyboard",
+          title: "ENTER ORDER",
+          lines: [
+            { label: "CLIENT", value: "003107" },
+            { label: "PLACE", value: "MUSTERSTR. 12" },
+            { label: "JOB", value: "CHECK BOILER" },
           ],
+          steps: ["F2 for a new order", "Type the values", "F10 to save"],
         },
         {
-          trade: "Joinery",
-          title: "Workshop Plus",
-          fields: [
-            { label: "Quote", value: "A-100" },
-            { label: "Items", value: "4 doors" },
-            { label: "Finish", value: "Oiled oak" },
+          route: "Through an import",
+          title: "Data import",
+          lines: [
+            { label: "File", value: "order_2041.xml" },
+            { label: "Read", value: "1 order, 3 fields" },
+            { label: "Result", value: "Draft saved" },
           ],
+          steps: ["Create the file", "Start the import", "Check the result"],
         },
       ],
     },

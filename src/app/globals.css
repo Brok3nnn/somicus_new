@@ -121,6 +121,21 @@ body {
   transition: none;
 }
 
+/* Phrases that Somicus recognises in the email */
+.demo-mark {
+  background: linear-gradient(var(--color-mid), var(--color-mid)) no-repeat 0 0 / 100% 100%;
+  border-radius: 0.3em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.12em 0.28em;
+  margin: 0 -0.14em;
+  transition: background-size 450ms var(--ease);
+}
+
+.demo-mark[data-on="false"] {
+  background-size: 0% 100%;
+}
+
 .pop {
   animation: pop 420ms var(--ease) both;
 }
