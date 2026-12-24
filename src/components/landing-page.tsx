@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import { LANDING_COPY } from "@/content/copy";
 import { DEMO_COPY } from "@/content/demo";
 import type { Locale } from "@/lib/site";
-import { AdapterSection } from "@/components/adapter-section";
 import { EngineSection } from "@/components/engine-section";
+import { HandoverSection } from "@/components/handover-section";
 import { HeroDemo } from "@/components/hero-demo";
 import { HeroHeading } from "@/components/hero-heading";
 import { MissionSection } from "@/components/mission-section";
@@ -47,7 +47,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
         </section>
 
         <MissionSection copy={copy.mission} />
-        <AdapterSection copy={copy.workflow} />
+        <HandoverSection copy={copy.workflow} />
         <EngineSection copy={copy.engine} />
 
         <section id="security" aria-labelledby="security-heading" className="section-anchor bg-fog px-5 py-28 sm:px-10 sm:py-36">

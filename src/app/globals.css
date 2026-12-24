@@ -154,17 +154,6 @@ body {
   }
 }
 
-@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
-  .pin-scene {
-    height: 260vh;
-  }
-  .pin-stage {
-    position: sticky;
-    top: 0;
-    min-height: 100vh;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

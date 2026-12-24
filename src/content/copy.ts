@@ -1,13 +1,5 @@
 import type { Locale } from "@/lib/site";
 
-export interface RouteExample {
-  route: string;
-  title: string;
-  lines: { label: string; value: string }[];
-  /** How this adapter gets the order into the program. */
-  steps: string[];
-}
-
 export interface EngineBlock {
   name: string;
   job: string;
@@ -20,9 +12,16 @@ export interface LandingCopy {
   workflow: {
     h2: string;
     text: string;
-    task: string;
-    facts: string[];
-    routes: RouteExample[];
+    /** Name of the switch */
+    compare: string;
+    today: string;
+    after: string;
+    lanes: [string, string];
+    /** Singular and plural */
+    unit: [string, string];
+    /** The last step always stays with the team. */
+    steps: { today: string; after: string }[];
+    note: string;
   };
   engine: {
     h2: string;
@@ -87,42 +86,22 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     workflow: {
-      h2: "Ein Auftrag, drei Wege",
-      text: "Jede Software funktioniert anders, deshalb geht Somicus den Weg, der zu Ihrem Programm passt. Ob Ihre Software geeignet ist, prüfen wir vorab.",
-      task: "Auftrag anlegen",
-      facts: ["Kunde 3107", "Musterstraße 12", "Therme prüfen"],
-      routes: [
-        {
-          route: "Mit Maus und Fenstern",
-          title: "Auftragsverwaltung",
-          lines: [
-            { label: "Kundennr.", value: "3107" },
-            { label: "Adresse", value: "Musterstraße 12" },
-            { label: "Tätigkeit", value: "Therme prüfen" },
-          ],
-          steps: ["Neu anklicken", "Felder ausfüllen", "Speichern und prüfen"],
-        },
-        {
-          route: "Mit der Tastatur",
-          title: "AUFTRAG ERFASSEN",
-          lines: [
-            { label: "KDNR", value: "003107" },
-            { label: "ORT", value: "MUSTERSTR. 12" },
-            { label: "ARBEIT", value: "THERME PRUEFEN" },
-          ],
-          steps: ["F2 für neuen Auftrag", "Werte eintippen", "F10 zum Speichern"],
-        },
-        {
-          route: "Mit einem Import",
-          title: "Datenimport",
-          lines: [
-            { label: "Datei", value: "auftrag_2041.xml" },
-            { label: "Gelesen", value: "1 Auftrag, 3 Felder" },
-            { label: "Ergebnis", value: "Entwurf angelegt" },
-          ],
-          steps: ["Datei erzeugen", "Import starten", "Ergebnis prüfen"],
-        },
+      h2: "Das soll Somicus Ihnen abnehmen",
+      text: "Ein Auftrag kommt per E‑Mail. Wer macht was, heute und mit Somicus?",
+      compare: "Vergleich",
+      today: "Heute",
+      after: "Mit Somicus",
+      lanes: ["Ihr Team", "Somicus"],
+      unit: ["Schritt", "Schritte"],
+      steps: [
+        { today: "Nachricht lesen", after: "Nachricht lesen" },
+        { today: "Kunden heraussuchen", after: "Kunden heraussuchen" },
+        { today: "Freien Termin suchen", after: "Freien Termin vorschlagen" },
+        { today: "Angaben abtippen", after: "Angaben eintragen" },
+        { today: "Auftrag speichern", after: "Entwurf speichern" },
+        { today: "Eintrag kontrollieren", after: "Prüfen und freigeben" },
       ],
+      note: "Ihre Software bleibt dieselbe. Ob sie für Somicus geeignet ist, prüfen wir vorab.",
     },
     engine: {
       h2: "Fünf Bausteine, ein klarer Ablauf",
@@ -271,42 +250,22 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     workflow: {
-      h2: "One order, three routes",
-      text: "Every software works differently, so Somicus takes the route that fits your program. We check first whether your software is suitable.",
-      task: "Create an order",
-      facts: ["Client 3107", "Musterstraße 12", "Check boiler"],
-      routes: [
-        {
-          route: "With mouse and windows",
-          title: "Order management",
-          lines: [
-            { label: "Client no.", value: "3107" },
-            { label: "Address", value: "Musterstraße 12" },
-            { label: "Job", value: "Check boiler" },
-          ],
-          steps: ["Click New", "Fill in the fields", "Save and check"],
-        },
-        {
-          route: "With the keyboard",
-          title: "ENTER ORDER",
-          lines: [
-            { label: "CLIENT", value: "003107" },
-            { label: "PLACE", value: "MUSTERSTR. 12" },
-            { label: "JOB", value: "CHECK BOILER" },
-          ],
-          steps: ["F2 for a new order", "Type the values", "F10 to save"],
-        },
-        {
-          route: "With an import",
-          title: "Data import",
-          lines: [
-            { label: "File", value: "order_2041.xml" },
-            { label: "Read", value: "1 order, 3 fields" },
-            { label: "Result", value: "Draft saved" },
-          ],
-          steps: ["Create the file", "Start the import", "Check the result"],
-        },
+      h2: "What Somicus should take off your hands",
+      text: "An order arrives by email. Who does what, today and with Somicus?",
+      compare: "Comparison",
+      today: "Today",
+      after: "With Somicus",
+      lanes: ["Your team", "Somicus"],
+      unit: ["step", "steps"],
+      steps: [
+        { today: "Read the message", after: "Read the message" },
+        { today: "Look up the client", after: "Look up the client" },
+        { today: "Find a free date", after: "Suggest a free date" },
+        { today: "Type in the details", after: "Enter the details" },
+        { today: "Save the order", after: "Save a draft" },
+        { today: "Check the entry", after: "Check and approve" },
       ],
+      note: "Your software stays the same. We check in advance whether it is suitable for Somicus.",
     },
     engine: {
       h2: "Five building blocks, one clear process",
