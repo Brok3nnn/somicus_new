@@ -107,7 +107,6 @@ export function EngineSection({ copy }: { copy: LandingCopy["engine"] }) {
                   <h3 className="text-[clamp(2rem,1.4rem+2.4vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.035em]">
                     {block.name}
                   </h3>
-                  {block.subtitle ? <p className="mt-2 text-[1.0625rem] font-medium opacity-80">{block.subtitle}</p> : null}
                   <p className="mt-6 max-w-[24em] text-[1.25rem] leading-[1.42] md:mt-8 md:text-[1.375rem]">{block.job}</p>
                 </div>
                 <div className="mx-auto w-full max-w-[440px] min-w-0 [&_*]:min-w-0">{ui[i]}</div>

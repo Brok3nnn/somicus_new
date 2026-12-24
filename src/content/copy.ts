@@ -1,38 +1,5 @@
 import type { Locale } from "@/lib/site";
 
-export interface DemoCopy {
-  aria: string;
-  steps: { label: string; caption: string }[];
-  /** In order of arrival; `rank` is the place after sorting by urgency. */
-  inbox: { title: string; items: { source: string; text: string; urgency: string; rank: number }[] };
-  mail: { from: string; subject: string; body: { text: string; mark?: boolean }[] };
-  match: { title: string; rows: { label: string; value: string; note: string; open?: boolean }[] };
-  legacy: {
-    title: string;
-    menu: string[];
-    buttons: { new: string; search: string; save: string };
-    columns: string[];
-    rows: string[][];
-    dialog: string;
-    fields: { label: string; value: string }[];
-    newRow: string[];
-    draft: string;
-    approved: string;
-  };
-  review: {
-    title: string;
-    source: string;
-    entry: string;
-    rows: { source: string; entry: string; open?: boolean }[];
-    approve: string;
-    discard: string;
-    approvedText: string;
-    discardedText: string;
-    replay: string;
-  };
-  note: string;
-}
-
 export interface RouteExample {
   route: string;
   title: string;
@@ -43,14 +10,12 @@ export interface RouteExample {
 
 export interface EngineBlock {
   name: string;
-  subtitle?: string;
   job: string;
 }
 
 export interface LandingCopy {
   meta: { title: string; description: string };
   hero: { h1: string; text: string; button: string; link: string; pilotLine: string };
-  demo: DemoCopy;
   mission: { h2: string; text: string; points: { lead: string; body: string }[] };
   workflow: {
     h2: string;
@@ -103,94 +68,12 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       link: "So funktioniert es",
       pilotLine: "Jetzt in der Pilotphase",
     },
-    demo: {
-      aria: "Interaktive Simulation",
-      steps: [
-        { label: "Eingang", caption: "Somicus sortiert, was hereinkommt. Dringendes steht oben." },
-        { label: "Lesen", caption: "Somicus liest die E‑Mail und erkennt die wichtigen Angaben." },
-        { label: "Abgleichen", caption: "Somicus vergleicht sie mit Ihren Stammdaten. Fehlendes wird markiert." },
-        { label: "Eintragen", caption: "Somicus bedient Ihre Software und legt den Auftrag als Entwurf an." },
-        { label: "Freigeben", caption: "Ihr Team vergleicht E‑Mail und Entwurf und entscheidet." },
-      ],
-      inbox: {
-        title: "Eingang",
-        items: [
-          { source: "Kalender", text: "Liste offener Aufträge für Freitag", urgency: "Diese Woche", rank: 2 },
-          { source: "Kundenformular", text: "Auftrag 1992 bitte auf Mittwoch verschieben", urgency: "Heute", rank: 1 },
-          { source: "E‑Mail", text: "Therme ausgefallen, Mieter ohne Heizung", urgency: "Dringend", rank: 0 },
-        ],
-      },
-      mail: {
-        from: "Hausverwaltung Beispiel",
-        subject: "Therme ausgefallen",
-        body: [
-          { text: "Guten Tag, in der " },
-          { text: "Musterstraße 12, Stiege 2", mark: true },
-          { text: " ist seit heute Früh die " },
-          { text: "Therme ausgefallen", mark: true },
-          { text: ". Die Mieter haben " },
-          { text: "keine Heizung", mark: true },
-          { text: ". Bitte schicken Sie so bald wie möglich jemanden vorbei." },
-        ],
-      },
-      match: {
-        title: "Somicus gleicht ab",
-        rows: [
-          { label: "Kunde", value: "Hausverwaltung Beispiel", note: "Gefunden als Nr. 3107" },
-          { label: "Adresse", value: "Musterstraße 12, Stiege 2", note: "Gehört zu diesem Kunden" },
-          { label: "Tätigkeit", value: "Therme prüfen", note: "Kein offener Auftrag dazu" },
-          { label: "Dringlichkeit", value: "Hoch", note: "Vorschlag, weil Heizung fehlt" },
-          { label: "Kontakt vor Ort", value: "Fehlt", note: "Bitte ergänzen", open: true },
-        ],
-      },
-      legacy: {
-        title: "Auftragsverwaltung",
-        menu: ["Datei", "Bearbeiten", "Stammdaten", "Auftrag", "Hilfe"],
-        buttons: { new: "Neu", search: "Suchen", save: "Speichern" },
-        columns: ["Nr.", "Kunde", "Tätigkeit", "Status"],
-        rows: [
-          ["1987", "Muster KG", "Wartung Heizung", "Offen"],
-          ["1992", "Beispiel GmbH", "Boiler tauschen", "Geplant"],
-          ["2003", "Café Muster", "Abfluss reinigen", "Offen"],
-          ["2036", "Muster Immobilien", "Wartung Therme", "Geplant"],
-        ],
-        dialog: "Neuer Auftrag",
-        fields: [
-          { label: "Kundennr.", value: "3107" },
-          { label: "Adresse", value: "Musterstraße 12, Stiege 2" },
-          { label: "Tätigkeit", value: "Therme prüfen" },
-          { label: "Priorität", value: "Hoch" },
-          { label: "Kontakt", value: "offen" },
-        ],
-        newRow: ["2041", "Hausverw. Beispiel", "Therme prüfen"],
-        draft: "Entwurf",
-        approved: "Freigegeben",
-      },
-      review: {
-        title: "Auftrag 2041 freigeben?",
-        source: "In der E‑Mail",
-        entry: "Im Entwurf",
-        rows: [
-          { source: "Hausverwaltung Beispiel", entry: "Kunde 3107" },
-          { source: "Musterstraße 12, Stiege 2", entry: "Musterstraße 12, Stiege 2" },
-          { source: "Therme ausgefallen", entry: "Therme prüfen" },
-          { source: "keine Heizung", entry: "Priorität hoch" },
-          { source: "Kein Kontakt genannt", entry: "Kontakt offen", open: true },
-        ],
-        approve: "Freigeben",
-        discard: "Verwerfen",
-        approvedText: "Auftrag 2041 ist freigegeben.",
-        discardedText: "Der Entwurf wurde verworfen.",
-        replay: "Noch einmal ansehen",
-      },
-      note: "Simulation zum Ausprobieren. So soll Somicus arbeiten.",
-    },
     mission: {
       h2: "Ihre Software kann bleiben",
       text: "Viele Betriebe arbeiten seit Jahren mit Software, die zu ihnen passt. Anfragen kommen aber per E‑Mail, Telefon oder Dokument und werden von Hand übertragen, weil neue Tools an diese Programme oft nicht herankommen. Somicus soll diese Arbeit übernehmen und Ihr Team entlasten.",
       points: [
         {
-          lead: "Ihr System bleibt führend",
+          lead: "Kein Systemwechsel",
           body: "Somicus ergänzt die vorhandene Software und ersetzt sie nicht.",
         },
         {
@@ -205,12 +88,12 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     workflow: {
       h2: "Ein Auftrag, drei Wege",
-      text: "Jede Software funktioniert anders. Der Adapter kennt den passenden Weg, die Aufgabe bleibt dieselbe.",
+      text: "Jede Software funktioniert anders, deshalb geht Somicus den Weg, der zu Ihrem Programm passt. Ob Ihre Software geeignet ist, prüfen wir vorab.",
       task: "Auftrag anlegen",
       facts: ["Kunde 3107", "Musterstraße 12", "Therme prüfen"],
       routes: [
         {
-          route: "Über die Oberfläche",
+          route: "Mit Maus und Fenstern",
           title: "Auftragsverwaltung",
           lines: [
             { label: "Kundennr.", value: "3107" },
@@ -220,7 +103,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
           steps: ["Neu anklicken", "Felder ausfüllen", "Speichern und prüfen"],
         },
         {
-          route: "Über die Tastatur",
+          route: "Mit der Tastatur",
           title: "AUFTRAG ERFASSEN",
           lines: [
             { label: "KDNR", value: "003107" },
@@ -230,7 +113,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
           steps: ["F2 für neuen Auftrag", "Werte eintippen", "F10 zum Speichern"],
         },
         {
-          route: "Über einen Import",
+          route: "Mit einem Import",
           title: "Datenimport",
           lines: [
             { label: "Datei", value: "auftrag_2041.xml" },
@@ -242,36 +125,31 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     engine: {
-      h2: "Fünf Bausteine auf einem gemeinsamen Kern",
-      text: "So wird aus einer Aufgabe eine geprüfte Eingabe in Ihrer Software.",
+      h2: "Fünf Bausteine, ein klarer Ablauf",
+      text: "So wird aus einer Nachricht ein geprüfter Eintrag in Ihrer Software.",
       blocks: [
         {
           name: "Eingang",
-          subtitle: "Input Layer",
           job: "Nimmt Aufgaben aus E‑Mails, Dokumenten, Formularen und anderen Tools an.",
         },
         {
           name: "Verständnis",
-          subtitle: "Intelligence Layer",
           job: "Versteht die Aufgabe, schlägt eine Dringlichkeit vor und berücksichtigt die Regeln Ihres Betriebs.",
         },
         {
           name: "Ablauf",
-          subtitle: "Workflow Engine",
           job: "Legt fest, welche Schritte in welcher Reihenfolge nötig sind.",
         },
         {
           name: "Ausführung",
-          subtitle: "Execution Layer",
-          job: "Arbeitet in Ihrer Software, über eine Schnittstelle, einen Import oder die Bedienoberfläche.",
+          job: "Trägt die Angaben in Ihre Software ein, über eine direkte Anbindung, einen Import oder wie ein Mensch am Bildschirm.",
         },
         {
           name: "Kontrolle",
-          subtitle: "Control Layer",
           job: "Zeigt, was sich ändern soll, und hält offene Fragen fest. Ihr Team gibt frei.",
         },
       ],
-      note: "Wenn es eine geeignete Schnittstelle gibt, nutzen wir sie. Wenn nicht, prüfen wir den Weg über die Bedienoberfläche.",
+      note: "Hat Ihre Software eine direkte Anbindung, nutzen wir sie. Wenn nicht, prüfen wir, ob Somicus sie wie ein Mensch am Bildschirm bedienen kann.",
       ui: {
         inbox: [
           { from: "Kundenformular", text: "Termin bitte verschieben" },
@@ -286,8 +164,8 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         ],
         missing: "Kontakt vor Ort fehlt",
         steps: ["Kunde suchen", "Auftrag öffnen", "Felder ausfüllen", "Als Entwurf speichern"],
-        paths: ["Schnittstelle", "Import", "Oberfläche"],
-        pathNote: "Nutzt den stabilsten verfügbaren Weg",
+        paths: ["Anbindung", "Import", "Bildschirm"],
+        pathNote: "Nutzt den zuverlässigsten Weg",
         confirmTitle: "Auftrag 2041 freigeben?",
         confirmText: "Somicus möchte einen neuen Serviceauftrag in Ihrer Software anlegen.",
         confirmNo: "Verwerfen",
@@ -295,24 +173,32 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       },
     },
     security: {
-      h2: "Kontrolle ist Teil des Produkts",
-      text: "Diese Grundsätze gelten für unsere Entwicklung und für jeden Pilot.",
+      h2: "Was mit Ihren Daten passiert",
+      text: "Antworten auf Fragen, die Sie uns vor einem Pilot stellen sollten.",
       points: [
         {
-          lead: "Zuerst Testdaten",
-          body: "Ein Pilot beginnt mit erfundenen oder ausdrücklich freigegebenen Daten. Echte Daten brauchen eine eigene Freigabe.",
+          lead: "Wo werden meine Daten verarbeitet?",
+          body: "Für Pilotprojekte mit echten Daten planen wir die KI-Verarbeitung in der EU. Welche Anbieter beteiligt sind, halten wir vor dem Start schriftlich fest.",
         },
         {
-          lead: "Begrenzter Zugriff",
-          body: "Somicus soll nur die Quellen und Programme nutzen, die wir mit Ihnen vereinbaren.",
+          lead: "Wird KI mit meinen Daten trainiert?",
+          body: "Nur, wenn Sie ausdrücklich zustimmen. Auch das halten wir vor dem Start schriftlich fest.",
         },
         {
-          lead: "Entwurf vor Buchung",
-          body: "Ihr Team prüft jede Änderung, bevor sie gültig wird.",
+          lead: "Was passiert, wenn Somicus etwas falsch versteht?",
+          body: "Somicus legt zuerst nur einen Entwurf an. Ihr Team vergleicht ihn mit der Nachricht und kann ihn verwerfen.",
         },
         {
-          lead: "Klare Datenwege",
-          body: "Vor dem Start halten wir schriftlich fest, welche Daten verarbeitet werden, wo das passiert und welche Anbieter beteiligt sind.",
+          lead: "Kann ich sehen, was Somicus gemacht hat?",
+          body: "Das ist fest eingeplant. Jeder Schritt soll so festgehalten werden, dass Sie ihn später nachvollziehen können.",
+        },
+        {
+          lead: "Worauf hat Somicus Zugriff?",
+          body: "Nur auf die Quellen und Programme, die wir mit Ihnen vereinbaren.",
+        },
+        {
+          lead: "Brauchen Sie für den Test echte Daten?",
+          body: "Nein. Ein Pilot beginnt mit erfundenen oder ausdrücklich freigegebenen Daten.",
         },
       ],
     },
@@ -366,94 +252,12 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       link: "How it works",
       pilotLine: "Now in the pilot phase",
     },
-    demo: {
-      aria: "Interactive simulation",
-      steps: [
-        { label: "Inbox", caption: "Somicus sorts what comes in. Urgent work goes to the top." },
-        { label: "Read", caption: "Somicus reads the email and finds the important details." },
-        { label: "Match", caption: "Somicus compares them with your records. Missing details are marked." },
-        { label: "Enter", caption: "Somicus operates your software and saves the order as a draft." },
-        { label: "Approve", caption: "Your team compares the email with the draft and decides." },
-      ],
-      inbox: {
-        title: "Inbox",
-        items: [
-          { source: "Calendar", text: "List of open orders for Friday", urgency: "This week", rank: 2 },
-          { source: "Customer form", text: "Please move order 1992 to Wednesday", urgency: "Today", rank: 1 },
-          { source: "Email", text: "Boiler not working, tenants without heating", urgency: "Urgent", rank: 0 },
-        ],
-      },
-      mail: {
-        from: "Beispiel Property Mgmt",
-        subject: "Boiler not working",
-        body: [
-          { text: "Hello, at " },
-          { text: "Musterstraße 12, staircase 2", mark: true },
-          { text: " the " },
-          { text: "boiler stopped working", mark: true },
-          { text: " this morning. The tenants have " },
-          { text: "no heating", mark: true },
-          { text: ". Please send someone as soon as possible." },
-        ],
-      },
-      match: {
-        title: "Somicus compares",
-        rows: [
-          { label: "Client", value: "Beispiel Property Mgmt", note: "Found as no. 3107" },
-          { label: "Address", value: "Musterstraße 12, staircase 2", note: "Belongs to this client" },
-          { label: "Job", value: "Check boiler", note: "No open order for this" },
-          { label: "Urgency", value: "High", note: "Suggested, no heating" },
-          { label: "On-site contact", value: "Missing", note: "Please add", open: true },
-        ],
-      },
-      legacy: {
-        title: "Order management",
-        menu: ["File", "Edit", "Records", "Order", "Help"],
-        buttons: { new: "New", search: "Search", save: "Save" },
-        columns: ["No.", "Client", "Job", "Status"],
-        rows: [
-          ["1987", "Muster KG", "Heating service", "Open"],
-          ["1992", "Beispiel GmbH", "Replace boiler", "Planned"],
-          ["2003", "Café Muster", "Clean drain", "Open"],
-          ["2036", "Muster Immobilien", "Boiler service", "Planned"],
-        ],
-        dialog: "New order",
-        fields: [
-          { label: "Client no.", value: "3107" },
-          { label: "Address", value: "Musterstraße 12, staircase 2" },
-          { label: "Job", value: "Check boiler" },
-          { label: "Priority", value: "High" },
-          { label: "Contact", value: "open" },
-        ],
-        newRow: ["2041", "Beispiel Prop. Mgmt", "Check boiler"],
-        draft: "Draft",
-        approved: "Approved",
-      },
-      review: {
-        title: "Approve order 2041?",
-        source: "In the email",
-        entry: "In the draft",
-        rows: [
-          { source: "Beispiel Property Mgmt", entry: "Client 3107" },
-          { source: "Musterstraße 12, staircase 2", entry: "Musterstraße 12, staircase 2" },
-          { source: "boiler stopped working", entry: "Check boiler" },
-          { source: "no heating", entry: "High priority" },
-          { source: "No contact given", entry: "Contact open", open: true },
-        ],
-        approve: "Approve",
-        discard: "Discard",
-        approvedText: "Order 2041 is approved.",
-        discardedText: "The draft was discarded.",
-        replay: "Watch again",
-      },
-      note: "A simulation to try out. This is how Somicus should work.",
-    },
     mission: {
       h2: "Keep the software you have",
       text: "Many businesses have used the same software for years because it fits them. But requests arrive by email, phone or document and are typed in by hand, because new tools often cannot reach these programs. Somicus should take over this work and give your team more time.",
       points: [
         {
-          lead: "Your system stays in charge",
+          lead: "No system change",
           body: "Somicus adds to your current software and does not replace it.",
         },
         {
@@ -468,12 +272,12 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
     workflow: {
       h2: "One order, three routes",
-      text: "Every software works differently. The adapter knows the right route, and the task stays the same.",
+      text: "Every software works differently, so Somicus takes the route that fits your program. We check first whether your software is suitable.",
       task: "Create an order",
       facts: ["Client 3107", "Musterstraße 12", "Check boiler"],
       routes: [
         {
-          route: "Through the screen",
+          route: "With mouse and windows",
           title: "Order management",
           lines: [
             { label: "Client no.", value: "3107" },
@@ -483,7 +287,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
           steps: ["Click New", "Fill in the fields", "Save and check"],
         },
         {
-          route: "Through the keyboard",
+          route: "With the keyboard",
           title: "ENTER ORDER",
           lines: [
             { label: "CLIENT", value: "003107" },
@@ -493,7 +297,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
           steps: ["F2 for a new order", "Type the values", "F10 to save"],
         },
         {
-          route: "Through an import",
+          route: "With an import",
           title: "Data import",
           lines: [
             { label: "File", value: "order_2041.xml" },
@@ -505,28 +309,28 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       ],
     },
     engine: {
-      h2: "Five building blocks on one shared core",
-      text: "This is how a task becomes a checked entry in your software.",
+      h2: "Five building blocks, one clear process",
+      text: "This is how a message becomes a checked entry in your software.",
       blocks: [
         {
-          name: "Input Layer",
+          name: "Inbox",
           job: "Receives tasks from emails, documents, forms and other tools.",
         },
         {
-          name: "Intelligence Layer",
+          name: "Understanding",
           job: "Understands the task, suggests how urgent it is and follows the rules of your business.",
         },
-        { name: "Workflow Engine", job: "Decides which steps are needed, and in which order." },
+        { name: "Planning", job: "Decides which steps are needed, and in which order." },
         {
-          name: "Execution Layer",
-          job: "Works in your software through an interface, an import or the user interface.",
+          name: "Entry",
+          job: "Enters the details in your software through a direct connection, an import or like a person at the screen.",
         },
         {
-          name: "Control Layer",
+          name: "Control",
           job: "Shows what should change and records open questions. Your team approves.",
         },
       ],
-      note: "If a suitable interface exists, we use it. If not, we check whether we can work through the user interface.",
+      note: "If your software has a direct connection, we use it. If not, we check whether Somicus can operate it like a person at the screen.",
       ui: {
         inbox: [
           { from: "Customer form", text: "Please change the date" },
@@ -541,8 +345,8 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
         ],
         missing: "On-site contact is missing",
         steps: ["Find the client", "Open an order", "Fill in the fields", "Save as a draft"],
-        paths: ["Interface", "Import", "Screen"],
-        pathNote: "Uses the most stable path available",
+        paths: ["Connection", "Import", "Screen"],
+        pathNote: "Uses the most reliable route",
         confirmTitle: "Approve order 2041?",
         confirmText: "Somicus would like to create a new service order in your software.",
         confirmNo: "Discard",
@@ -550,24 +354,32 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       },
     },
     security: {
-      h2: "Control is part of the product",
-      text: "These principles guide our development and every pilot.",
+      h2: "What happens to your data",
+      text: "Answers to questions that you should ask us before a pilot.",
       points: [
         {
-          lead: "Test data first",
-          body: "A pilot starts with fictional data or data that you have clearly approved. Real data needs a separate approval.",
+          lead: "Where is my data processed?",
+          body: "For pilots with real data, we plan to run the AI processing in the EU. Before we start, we put in writing which providers are involved.",
         },
         {
-          lead: "Limited access",
-          body: "Somicus should only use the sources and programs that we agree on with you.",
+          lead: "Is AI trained with my data?",
+          body: "Only if you clearly agree. We also put this in writing before we start.",
         },
         {
-          lead: "Draft before booking",
-          body: "Your team checks each change before it becomes valid.",
+          lead: "What happens if Somicus misunderstands something?",
+          body: "Somicus only saves a draft first. Your team compares it with the message and can discard it.",
         },
         {
-          lead: "Clear data paths",
-          body: "Before we start, we put in writing which data is processed, where this happens and which providers are involved.",
+          lead: "Can I see what Somicus did?",
+          body: "This is a fixed part of our plan. Each step should be recorded so that you can check it later.",
+        },
+        {
+          lead: "What can Somicus access?",
+          body: "Only the sources and programs that we agree on with you.",
+        },
+        {
+          lead: "Do you need real data for the test?",
+          body: "No. A pilot starts with fictional data or data that you have clearly approved.",
         },
       ],
     },

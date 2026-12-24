@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { LANDING_COPY } from "@/content/copy";
+import { DEMO_COPY } from "@/content/demo";
 import type { Locale } from "@/lib/site";
 import { AdapterSection } from "@/components/adapter-section";
 import { EngineSection } from "@/components/engine-section";
@@ -41,7 +42,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
             </div>
           </div>
           <div className="hero-stage mt-9">
-            <HeroDemo copy={copy.demo} />
+            <HeroDemo copy={DEMO_COPY[locale]} />
           </div>
         </section>
 
