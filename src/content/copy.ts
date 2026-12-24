@@ -82,7 +82,6 @@ export interface LandingCopy {
   pilot: {
     h2: string;
     text: string;
-    photoAlt: string;
     fitHeading: string;
     fitItems: string[];
     stepsHeading: string;
@@ -298,7 +297,6 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     pilot: {
       h2: "Wir suchen unsere ersten Pilotpartner",
       text: "Somicus ist in Entwicklung. Wir möchten mit kleinen Betrieben in Österreich an einem echten Ablauf arbeiten und herausfinden, was im Alltag wirklich hilft.",
-      photoAlt: "Mitarbeiter am Schreibtisch in einem kleinen Betrieb mit Lagerregal",
       fitHeading: "Das passt gut, wenn Sie",
       fitItems: [
         "mit einer Branchensoftware unter Windows arbeiten",
@@ -531,7 +529,6 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     pilot: {
       h2: "We are looking for our first pilot partners",
       text: "Somicus is in development. We want to work with small businesses in Austria on a real workflow and find out what helps in daily work.",
-      photoAlt: "Employee at a desk in a small business with storage shelves",
       fitHeading: "It is a good fit if you",
       fitItems: [
         "use industry software on Windows",

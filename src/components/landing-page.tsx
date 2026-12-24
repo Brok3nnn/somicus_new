@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
 import { LANDING_COPY } from "@/content/copy";
 import type { Locale } from "@/lib/site";
 import { AdapterSection } from "@/components/adapter-section";
@@ -79,25 +78,25 @@ export function LandingPage({ locale }: { locale: Locale }) {
                   {copy.pilot.h2}
                 </h2>
                 <p className="mt-6 max-w-[30em] text-[1.25rem]">{copy.pilot.text}</p>
-                <h3 className="mt-10 text-[1.25rem] font-semibold text-ink">{copy.pilot.fitHeading}</h3>
-                <ul className="mt-4 list-disc space-y-2 pl-5 text-[1.125rem] marker:text-violet">
+              </div>
+              <div className="rounded-[32px] bg-lilac p-8 sm:p-11">
+                <h3 className="text-[1.625rem] leading-[1.15] font-semibold tracking-[-0.025em] text-ink">
+                  {copy.pilot.fitHeading}
+                </h3>
+                <ul className="mt-6 grid gap-3">
                   {copy.pilot.fitItems.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li
+                      key={item}
+                      className="rounded-[18px] bg-white px-5 py-4 text-[1.125rem] leading-[1.35] font-medium text-ink"
+                    >
+                      {item}
+                    </li>
                   ))}
                 </ul>
               </div>
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] bg-fog max-lg:aspect-[4/3]">
-                <Image
-                  src="/betrieb.jpg"
-                  alt={copy.pilot.photoAlt}
-                  fill
-                  sizes="(min-width: 1024px) 560px, 100vw"
-                  className="object-cover object-bottom"
-                />
-              </div>
             </div>
 
-            <Seen className="mt-20">
+            <Seen className="mt-16">
               <h3 className="text-[1.25rem] font-semibold text-ink">{copy.pilot.stepsHeading}</h3>
               <ol className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {copy.pilot.steps.map((step, i) => (
