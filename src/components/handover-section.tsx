@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { clsx } from "clsx";
 import type { LandingCopy } from "@/content/copy";
 
-/** One order, six steps. Switching from today to Somicus moves five of them out of the team's hands. */
+/** One task from any trade, six steps. Switching from today to Somicus moves five of them out of the team's hands. */
 export function HandoverSection({ copy }: { copy: LandingCopy["workflow"] }) {
   // Starts at the result, so the section is complete without JS
   const [handed, setHanded] = useState(true);
@@ -78,9 +78,9 @@ export function HandoverSection({ copy }: { copy: LandingCopy["workflow"] }) {
         </div>
 
         <div ref={boardRef} className="mt-6 rounded-[28px] bg-white p-3 sm:rounded-[36px] sm:p-5">
-          <div className="grid grid-cols-2 gap-3 px-3 pt-1 pb-3">
+          <div className="grid grid-cols-2 gap-3 pt-1 pb-3">
             {copy.lanes.map((lane, i) => (
-              <p key={lane} className="sm:flex sm:items-baseline sm:justify-between">
+              <p key={lane} className="px-3 sm:flex sm:items-baseline sm:justify-between sm:px-5">
                 <span className={clsx("block text-[1.25rem] font-semibold tracking-[-0.02em] sm:text-[1.5rem]", i ? "text-violet" : "text-ink")}>{lane}</span>
                 <span className="block text-[1rem]">
                   {counts[i]} {counts[i] === 1 ? copy.unit[0] : copy.unit[1]}
