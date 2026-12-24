@@ -114,7 +114,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       approve: "Freigeben",
       discard: "Verwerfen",
       discarded: "Verworfen. In der Software wurde nichts geändert.",
-      note: "Simulation zum Ausprobieren, mit erfundenen Daten. So soll Somicus arbeiten.",
+      note: "Simulation zum Ausprobieren. So soll Somicus arbeiten.",
       tasks: [
         {
           kind: "create",
@@ -355,7 +355,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
       approve: "Approve",
       discard: "Discard",
       discarded: "Discarded. Nothing was changed in the software.",
-      note: "A simulation to try out, with fictional data. This is how Somicus should work.",
+      note: "A simulation to try out. This is how Somicus should work.",
       tasks: [
         {
           kind: "create",
